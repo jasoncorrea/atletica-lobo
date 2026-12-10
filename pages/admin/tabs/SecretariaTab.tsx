@@ -11,7 +11,6 @@ import pdfjsWorker from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 import { cn } from '../../../lib/utils';
 import { collection, getDocs } from 'firebase/firestore';
 import { getConfig, getDb, addItem, deleteItem, updateItem, startListener, stopListener, db } from '../../../services/storageService';
-import { extractDeclarationInfo } from '../../../services/declaracaoService';
 import { Declaration } from '../../../types';
 
 // Set up pdfjs worker using the local build handled by Vite
@@ -275,46 +274,33 @@ export const SecretariaTab: React.FC = () => {
       setUploadStatus('IA analisando documento...');
       
       let extracted;
-      // Estratégia Híbrida:
-      // 1. Tenta usar a chave do sistema no Frontend (Funciona no AI Studio Build)
-      // Usamos typeof process para evitar erro de "process is not defined" no Vercel.
-      const hasLocalKey = typeof process !== 'undefined' && process.env && process.env.GEMINI_API_KEY;
-      
-      if (hasLocalKey) {
-        console.log('AI Studio Build detectado: Usando chave direta do sistema no Frontend.');
-        const { extractDeclarationInfo } = await import('../../../services/declaracaoService');
-        extracted = await extractDeclarationInfo(fullText, images);
-      } else {
-        // 2. Fallback para Ponte de API (Para o site real no Vercel)
-        console.log('Ambiente de Hospedagem detectado: Usando ponte de API segura.');
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 60000); // 60s timeout for Vercel
-        
-        try {
-          const response = await fetch('/api/extract-declaration', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ 
-              text: fullText,
-              images: images 
-            }),
-            signal: controller.signal
-          });
-          
-          clearTimeout(timeoutId);
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 60000);
 
-          if (!response.ok) {
-            const errorData = await response.json().catch(() => ({}));
-            throw new Error(errorData.error || `Erro na comunicação com o servidor de IA. (Status: ${response.status})`);
-          }
-          extracted = await response.json();
-        } catch (fetchError: any) {
-          clearTimeout(timeoutId);
-          if (fetchError.name === 'AbortError') {
-            throw new Error('A resposta do servidor demorou muito. Tente novamente.');
-          }
-          throw fetchError;
+      try {
+        const response = await fetch('/api/extract-declaration', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text: fullText,
+            images: images
+          }),
+          signal: controller.signal
+        });
+
+        clearTimeout(timeoutId);
+
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({}));
+          throw new Error(errorData.error || `Erro na comunicação com o servidor de IA. (Status: ${response.status})`);
         }
+        extracted = await response.json();
+      } catch (fetchError: any) {
+        clearTimeout(timeoutId);
+        if (fetchError.name === 'AbortError') {
+          throw new Error('A resposta do servidor demorou muito. Tente novamente.');
+        }
+        throw fetchError;
       }
       
       setUploadStatus('Salvando dados...');
