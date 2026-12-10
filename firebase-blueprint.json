@@ -206,6 +206,20 @@
         "extractedAt": { "type": "integer" }
       },
       "required": ["id", "fullName", "course", "document", "issueDate", "extractedAt"]
+    },
+    "task": {
+      "title": "Task",
+      "description": "Board pending task with assignee, due date, and completion status",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "assignee": { "type": "string" },
+        "dueDate": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "createdAt": { "type": "integer" }
+      },
+      "required": ["id", "title", "assignee", "dueDate", "completed"]
     }
   },
   "firestore": {
@@ -268,6 +282,10 @@
     "/declaracoes/{declarationId}": {
       "schema": "declaration",
       "description": "Student declarations"
+    },
+    "/tasks/{taskId}": {
+      "schema": "task",
+      "description": "Authenticated board tasks"
     },
     "/scoreRules/{ruleId}": {
       "schema": "scoreRule",

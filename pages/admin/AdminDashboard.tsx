@@ -86,7 +86,7 @@ export const AdminDashboard: React.FC = () => {
     
     switch (activeTab) {
       case 'dashboard':
-        collections.push('athletics', 'results', 'modalities', 'socios', 'products', 'plannerEvents');
+        collections.push('athletics', 'results', 'modalities', 'socios', 'products', 'plannerEvents', 'tasks', 'birthdays');
         break;
       case 'athletics':
         collections.push('athletics');

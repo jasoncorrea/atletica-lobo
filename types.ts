@@ -175,3 +175,13 @@ export interface Declaration {
   pdfUrl?: string;
   extractedAt: number;
 }
+
+export interface Task {
+  id: string;
+  title: string;
+  assignee: string;
+  dueDate: string; // ISO format YYYY-MM-DD
+  completed: boolean;
+  createdAt?: number;
+}
+

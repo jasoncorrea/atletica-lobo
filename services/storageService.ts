@@ -4,7 +4,7 @@ import {
   DEFAULT_SCORE_RULE, AppConfig, LeaderboardEntry,
   Transaction, FinanceCategory, Product, BirthdayMember,
   ShareMember, SharePost, ShareRecord, Socio, PlannerEvent,
-  Declaration
+  Declaration, Task
 } from '../types';
 import { INITIAL_SEED_MODALITIES, INITIAL_ATHLETICS, DEFAULT_FINANCE_CATEGORIES, DB_KEY, APP_CONFIG_KEY } from '../constants';
 import { initializeApp } from 'firebase/app';
@@ -170,6 +170,7 @@ interface DatabaseSchema {
   socios: Socio[];
   plannerEvents: PlannerEvent[];
   declaracoes: Declaration[];
+  tasks: Task[];
 }
 
 const initialDb: DatabaseSchema = {
@@ -196,7 +197,8 @@ const initialDb: DatabaseSchema = {
   shareRecords: [],
   socios: [],
   plannerEvents: [],
-  declaracoes: []
+  declaracoes: [],
+  tasks: []
 };
 
 // State management

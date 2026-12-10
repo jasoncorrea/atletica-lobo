@@ -110,9 +110,26 @@ service cloud.firestore {
       allow delete: if isSignedIn();
     }
 
+    match /tasks/{id} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn() && isValidId(id) && isValidTask(incoming(), id);
+      allow delete: if isSignedIn() && isValidId(id);
+    }
+
     // Validation Helpers
     function incoming() {
       return request.resource.data;
+    }
+
+    function isValidTask(data, id) {
+      return data.keys().hasAll(['id', 'title', 'assignee', 'dueDate', 'completed']) &&
+             data.keys().hasOnly(['id', 'title', 'assignee', 'dueDate', 'completed', 'createdAt']) &&
+             data.id is string && data.id == id &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+             data.assignee is string && data.assignee.size() >= 1 && data.assignee.size() <= 100 &&
+             data.dueDate is string && data.dueDate.size() >= 8 && data.dueDate.size() <= 30 &&
+             data.completed is bool &&
+             (!('createdAt' in data) || data.createdAt is number);
     }
   }
 }
