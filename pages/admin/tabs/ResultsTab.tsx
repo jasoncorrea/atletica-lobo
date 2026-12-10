@@ -719,31 +719,35 @@ export const ResultsTab: React.FC<{ comp: Competition }> = ({ comp }) => {
                     selMod === r.modalityId ? "ring-2 ring-lobo-primary ring-offset-2" : "hover:border-zinc-300 hover:shadow-md"
                   )}
                 >
-                  <div className="flex justify-between items-start mb-2">
-                    <div className="flex flex-col">
-                      <span className="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-1">Resultado Final</span>
-                      <span className="font-black text-sm text-zinc-900 tracking-tight">{getModalityName(r.modalityId)}</span>
+                  <div className="flex justify-between items-start gap-2 mb-2">
+                    <div className="flex flex-col min-w-0">
+                      <span className="text-xs font-black text-zinc-600 uppercase tracking-widest mb-1">Resultado Final</span>
+                      <span className="font-black text-sm text-zinc-900 tracking-tight truncate">{getModalityName(r.modalityId)}</span>
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
                       <button 
+                        type="button"
                         onClick={(e) => {
                           e.stopPropagation();
                           handleEdit(r);
                         }}
-                        className="w-11 h-11 md:w-auto md:h-auto flex items-center justify-center bg-zinc-100 hover:bg-lobo-primary hover:text-white p-1.5 rounded-lg text-zinc-400 active:scale-90 transition-all"
+                        aria-label={`Editar resultado de ${getModalityName(r.modalityId)}`}
+                        className="w-11 h-11 flex items-center justify-center bg-zinc-100 hover:bg-lobo-primary hover:text-white rounded-xl text-zinc-700 active:scale-90 transition-all"
                         title="Editar"
                       >
-                        <Edit2 className="w-4 h-4 md:w-3.5 md:h-3.5" />
+                        <Edit2 className="w-4 h-4" />
                       </button>
                       <button 
+                        type="button"
                         onClick={(e) => {
                           e.stopPropagation();
                           setConfirmDelete(r);
                         }}
-                        className="w-11 h-11 md:w-auto md:h-auto flex items-center justify-center bg-zinc-100 hover:bg-red-500 hover:text-white p-1.5 rounded-lg text-zinc-400 active:scale-90 transition-all"
+                        aria-label={`Apagar resultado de ${getModalityName(r.modalityId)}`}
+                        className="w-11 h-11 flex items-center justify-center bg-red-50 hover:bg-red-600 hover:text-white rounded-xl text-red-600 active:scale-90 transition-all"
                         title="Apagar"
                       >
-                        <Trash2 className="w-4 h-4 md:w-3.5 md:h-3.5" />
+                        <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
                   </div>

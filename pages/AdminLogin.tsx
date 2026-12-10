@@ -61,7 +61,7 @@ export const AdminLogin: React.FC = () => {
               <Lock className="w-8 h-8" />
             </div>
             <h2 className="text-3xl font-black text-zinc-900 tracking-tight mb-2">Acesso Restrito</h2>
-            <p className="text-[10px] font-black uppercase tracking-[0.3em] text-zinc-400">Diretoria & Staff LOBOS</p>
+            <p className="text-xs font-black uppercase tracking-[0.2em] text-zinc-600">Diretoria & Staff LOBOS</p>
           </header>
 
           <form onSubmit={handle} className="relative z-10 space-y-6">
@@ -81,11 +81,11 @@ export const AdminLogin: React.FC = () => {
 
             <div className="space-y-4">
               <div className="relative group">
-                <div className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 group-focus-within:text-lobo-primary transition-colors">
+                <div className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 group-focus-within:text-lobo-primary transition-colors">
                   <User className="w-5 h-5" />
                 </div>
                 <input 
-                  className="w-full bg-zinc-50 text-zinc-900 border border-zinc-200 rounded-2xl pl-12 pr-6 py-4 text-sm font-bold focus:ring-2 focus:ring-lobo-primary focus:bg-white outline-none transition-all"
+                  className="w-full bg-zinc-50 text-zinc-900 border border-zinc-200 rounded-2xl pl-12 pr-6 py-4 text-sm font-bold placeholder:text-zinc-500 focus:ring-2 focus:ring-lobo-primary focus:bg-white outline-none transition-all"
                   placeholder="Seu usuário" 
                   value={user} 
                   onChange={e => setUser(e.target.value)} 
@@ -94,7 +94,7 @@ export const AdminLogin: React.FC = () => {
               </div>
 
               <div className="relative group">
-                <div className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 group-focus-within:text-lobo-primary transition-colors">
+                <div className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 group-focus-within:text-lobo-primary transition-colors">
                   <Lock className="w-5 h-5" />
                 </div>
                 <input 
@@ -126,14 +126,14 @@ export const AdminLogin: React.FC = () => {
             </button>
           </form>
 
-          <footer className="mt-8 text-center text-[10px] font-bold text-zinc-300 uppercase tracking-widest pb-2">
+          <footer className="mt-8 text-center text-xs font-bold text-zinc-600 uppercase tracking-widest pb-2">
             Sistema de Gestão Esportiva • v2.0
           </footer>
         </div>
 
-        <div className="mt-8 flex items-center justify-center space-x-4 opacity-50 grayscale hover:opacity-100 hover:grayscale-0 transition-all cursor-default group">
+        <div className="mt-8 flex items-center justify-center space-x-3 transition-all cursor-default group">
           <ShieldAlert className="w-5 h-5 text-lobo-primary" />
-          <p className="text-[10px] font-black text-zinc-400 uppercase tracking-widest group-hover:text-lobo-primary transition-colors">Ambiente Criptografado</p>
+          <p className="text-xs font-black text-zinc-600 uppercase tracking-widest group-hover:text-lobo-primary transition-colors">Ambiente Criptografado</p>
         </div>
       </motion.div>
     </div>

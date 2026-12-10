@@ -245,11 +245,11 @@ export const AdminDashboard: React.FC = () => {
                         }}
                         className={cn(
                           "w-full min-h-[48px] flex items-center gap-3 px-4 py-3 rounded-2xl transition-all font-black text-xs uppercase tracking-tight active:scale-95",
-                          isActive ? "bg-white text-lobo-secondary" : "text-white/70 hover:bg-white/5"
+                          isActive ? "bg-white text-lobo-secondary" : "text-white/85 hover:bg-white/5"
                         )}
                       >
                         <div className={cn("w-8 h-8 rounded-xl flex items-center justify-center shrink-0", isActive ? item.color : "bg-white/10")}>
-                          <Icon className={cn("w-4 h-4", isActive ? "text-white" : "text-white/60")} />
+                          <Icon className={cn("w-4 h-4", isActive ? "text-white" : "text-white/80")} />
                         </div>
                         <span className="truncate">{item.label}</span>
                         {hasChildren && <ChevronRight className={cn("ml-auto w-4 h-4 shrink-0 transition-transform", isExpanded && "rotate-90")} />}
@@ -267,7 +267,7 @@ export const AdminDashboard: React.FC = () => {
                               }}
                               className={cn(
                                 "w-full min-h-[44px] flex items-center gap-3 px-4 py-3 rounded-xl transition-all font-bold text-xs uppercase tracking-wider active:scale-95",
-                                activeTab === sub.id ? "bg-white/15 text-white" : "text-white/50 hover:text-white"
+                                activeTab === sub.id ? "bg-white/15 text-white" : "text-white/75 hover:text-white"
                               )}
                             >
                               <sub.icon className="w-4 h-4 shrink-0" />
@@ -322,13 +322,13 @@ export const AdminDashboard: React.FC = () => {
           </div>
           <div className="mt-6 overflow-hidden">
             <h1 className="text-lg font-black uppercase tracking-tight truncate leading-none">Atlética Lobo</h1>
-            <p className="text-[10px] text-lobo-secondary font-bold uppercase tracking-[0.3em] leading-none mt-3">Painel de Gestão</p>
+            <p className="text-xs text-lobo-secondary font-bold uppercase tracking-[0.2em] leading-none mt-3">Painel de Gestão</p>
           </div>
         </div>
 
         <nav className="flex-grow py-4 pl-10 pr-4 space-y-1.5 overflow-y-auto custom-scrollbar">
           <div className="px-4 mb-4">
-             <p className="text-[9px] font-black text-white/20 uppercase tracking-[0.2em]">Dashboard Principal</p>
+             <p className="text-xs font-black text-white/65 uppercase tracking-[0.2em]">Dashboard Principal</p>
           </div>
           
           {navItems.map(item => {
@@ -349,15 +349,15 @@ export const AdminDashboard: React.FC = () => {
                     "w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl transition-all duration-300 group relative",
                     isActive && !hasChildren
                       ? "bg-white text-lobo-secondary shadow-xl" 
-                      : (isParentActive ? "bg-white/10 text-white" : "text-white/40 hover:text-white hover:bg-white/5")
+                      : (isParentActive ? "bg-white/10 text-white" : "text-white/80 hover:text-white hover:bg-white/5")
                   )}
                 >
                   <div className={cn(
                      "w-8 h-8 rounded-xl flex items-center justify-center transition-all duration-300",
                      //@ts-ignore
-                     (isActive && !hasChildren) ? item.color : "bg-white/5 group-hover:bg-white/10"
+                     (isActive && !hasChildren) ? item.color : "bg-white/10 group-hover:bg-white/15"
                   )}>
-                     <Icon className={cn("w-4 h-4", (isActive && !hasChildren) ? "text-white" : "text-white/40 group-hover:text-white")} />
+                     <Icon className={cn("w-4 h-4", (isActive && !hasChildren) ? "text-white" : "text-white/80 group-hover:text-white")} />
                   </div>
                   <span className="text-xs font-black tracking-tight uppercase">{item.label}</span>
                   
@@ -371,7 +371,7 @@ export const AdminDashboard: React.FC = () => {
                   {hasChildren && (
                     <motion.div
                       animate={{ rotate: isExpanded ? 90 : 0 }}
-                      className="ml-auto opacity-20 group-hover:opacity-100 transition-opacity"
+                      className="ml-auto opacity-70 group-hover:opacity-100 transition-opacity"
                     >
                       <ChevronRight className="w-4 h-4" />
                     </motion.div>
@@ -396,17 +396,17 @@ export const AdminDashboard: React.FC = () => {
                             "w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all group relative",
                             isSubActive 
                               ? "bg-white text-lobo-primary shadow-lg" 
-                              : "text-white/30 hover:text-white hover:bg-white/5"
+                              : "text-white/75 hover:text-white hover:bg-white/5"
                           )}
                         >
                           <div className={cn(
                              "w-6 h-6 rounded-lg flex items-center justify-center transition-all",
                              //@ts-ignore
-                             isSubActive ? sub.color : "bg-white/5"
+                             isSubActive ? sub.color : "bg-white/10"
                           )}>
-                             <SubIcon className={cn("w-3 h-3", isSubActive ? "text-white" : "text-white/40")} />
+                             <SubIcon className={cn("w-3.5 h-3.5", isSubActive ? "text-white" : "text-white/80")} />
                           </div>
-                          <span className="text-[10px] font-black tracking-tight uppercase">{sub.label}</span>
+                          <span className="text-xs font-black tracking-tight uppercase">{sub.label}</span>
                         </button>
                       );
                     })}
@@ -420,16 +420,16 @@ export const AdminDashboard: React.FC = () => {
         <div className="p-6 space-y-2">
           <button 
             onClick={handleAdminLogout}
-            className="w-full flex items-center gap-3 px-4 py-4 rounded-2xl bg-white/5 text-white/40 hover:text-white hover:bg-red-500 transition-all group"
+            className="w-full flex items-center gap-3 px-4 py-4 rounded-2xl bg-white/5 text-white/80 hover:text-white hover:bg-red-500 transition-all group"
           >
             <ShieldCheck className="w-5 h-5 shrink-0" />
-            <span className="text-[10px] font-black uppercase tracking-widest text-left">
+            <span className="text-xs font-black uppercase tracking-widest text-left">
               Finalizar Sessão
             </span>
           </button>
           
           <div className="pt-4 border-t border-white/10 text-center">
-            <span className="text-[9px] font-bold text-lobo-secondary uppercase tracking-widest bg-lobo-secondary/10 px-2 py-1 rounded-full">
+            <span className="text-xs font-bold text-lobo-secondary uppercase tracking-widest bg-lobo-secondary/10 px-2.5 py-1 rounded-full">
               DB: {getCurrentDbId().split('-').slice(0,2).join('-')}
             </span>
           </div>
@@ -455,9 +455,9 @@ export const AdminDashboard: React.FC = () => {
                  {activeTabLabel}
                </h2>
                <div className="flex items-center gap-2 mt-1 md:mt-2">
-                  <span className="text-xs md:text-[10px] font-black text-lobo-primary uppercase tracking-wider md:tracking-widest">Gestão Lobo</span>
-                  <div className="w-1 h-1 rounded-full bg-zinc-200" />
-                  <span className="text-xs md:text-[10px] font-bold text-zinc-400">V. 3.0</span>
+                  <span className="text-xs font-black text-lobo-primary uppercase tracking-wider">Gestão Lobo</span>
+                  <div className="w-1 h-1 rounded-full bg-zinc-400" />
+                  <span className="text-xs font-bold text-zinc-600">V. 3.0</span>
                </div>
             </div>
           </div>
@@ -467,8 +467,8 @@ export const AdminDashboard: React.FC = () => {
                <div className="hidden md:flex items-center gap-3 px-4 py-2 bg-red-50 border border-red-100 rounded-xl text-red-600">
                   <ShieldAlert className="w-4 h-4" />
                   <div className="flex flex-col">
-                    <span className="text-[10px] font-black uppercase tracking-tight leading-none">Sincronização Pausada</span>
-                    <span className="text-[8px] font-bold uppercase tracking-widest mt-1">Quota Diária Atingida</span>
+                    <span className="text-xs font-black uppercase tracking-tight leading-none">Sincronização Pausada</span>
+                    <span className="text-xs font-bold uppercase tracking-wider mt-1">Quota Diária Atingida</span>
                   </div>
                </div>
              )}
@@ -480,11 +480,11 @@ export const AdminDashboard: React.FC = () => {
                  aria-label="Acesso rápido Google Drive"
                  className={cn(
                    "flex items-center justify-center w-11 h-11 md:w-auto md:px-6 md:py-2.5 rounded-2xl border transition-all shadow-sm active:scale-95 group",
-                   showDriveLinks ? "bg-lobo-dark border-lobo-dark text-white" : "bg-white border-zinc-100 text-zinc-600 hover:bg-zinc-50"
+                   showDriveLinks ? "bg-lobo-dark border-lobo-dark text-white" : "bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50"
                  )}
                >
-                 <Cloud className={cn("w-5 h-5 md:w-4 md:h-4 transition-colors", showDriveLinks ? "text-lobo-primary" : "text-zinc-400 group-hover:text-lobo-primary")} />
-                 <span className="hidden md:block text-[10px] font-black uppercase tracking-widest ml-3">Drive</span>
+                 <Cloud className={cn("w-5 h-5 md:w-4 md:h-4 transition-colors", showDriveLinks ? "text-lobo-secondary" : "text-zinc-600 group-hover:text-lobo-primary")} />
+                 <span className="hidden md:block text-xs font-black uppercase tracking-widest ml-3">Drive</span>
                </button>
 
                <AnimatePresence>
@@ -495,17 +495,17 @@ export const AdminDashboard: React.FC = () => {
                        initial={{ opacity: 0, scale: 0.95, y: 10 }}
                        animate={{ opacity: 1, scale: 1, y: 0 }}
                        exit={{ opacity: 0, scale: 0.95, y: 10 }}
-                       className="absolute right-0 mt-3 w-[min(18rem,calc(100vw-2rem))] bg-white rounded-[2rem] shadow-2xl border border-zinc-100 overflow-hidden z-50 p-2"
+                       className="absolute right-0 mt-3 w-[min(19rem,calc(100vw-2rem))] bg-white rounded-[2rem] shadow-2xl border border-zinc-100 overflow-hidden z-50 p-2"
                      >
-                       <div className="px-5 py-4 border-b border-zinc-50 flex items-center justify-between">
+                       <div className="px-5 py-4 border-b border-zinc-50 flex items-center justify-between gap-2">
                          <div>
-                           <p className="text-[9px] font-black text-zinc-400 uppercase tracking-[0.2em] leading-none mb-1">Google Drive</p>
+                           <p className="text-xs font-black text-zinc-600 uppercase tracking-widest leading-none mb-1">Google Drive</p>
                            <h4 className="text-xs font-black text-zinc-900 uppercase">Acesso Rápido</h4>
                          </div>
                          <button
                            type="button"
                            onClick={() => openDriveInApp()}
-                           className="px-3 py-1.5 rounded-xl bg-lobo-primary text-white text-[9px] font-black uppercase tracking-widest hover:brightness-110 active:scale-95 transition-all"
+                           className="min-h-[44px] px-3 py-1.5 rounded-xl bg-lobo-primary text-white text-xs font-black uppercase tracking-wider hover:brightness-110 active:scale-95 transition-all shrink-0"
                          >
                            Abrir Tudo
                          </button>
@@ -522,8 +522,8 @@ export const AdminDashboard: React.FC = () => {
                                  <folder.icon className={cn("w-5 h-5", folder.color)} />
                                </div>
                                <div className="flex-grow min-w-0">
-                                 <p className="text-[11px] font-black text-zinc-900 tracking-tight leading-none truncate">{folder.name}</p>
-                                 <p className="text-[9px] font-bold text-zinc-400 uppercase tracking-wider mt-1">Abrir no painel</p>
+                                 <p className="text-xs font-black text-zinc-900 tracking-tight leading-none truncate">{folder.name}</p>
+                                 <p className="text-xs font-bold text-zinc-600 uppercase tracking-wider mt-1">Abrir no painel</p>
                                </div>
                              </button>
                              <a
@@ -531,9 +531,9 @@ export const AdminDashboard: React.FC = () => {
                                target="_blank"
                                rel="noopener noreferrer"
                                title="Abrir externamente no Google Drive"
-                               className="p-2 rounded-xl text-zinc-300 hover:text-lobo-primary hover:bg-white transition-colors shrink-0"
+                               className="w-11 h-11 flex items-center justify-center rounded-xl text-zinc-600 hover:text-lobo-primary hover:bg-white transition-colors shrink-0"
                              >
-                               <ExternalLink className="w-3.5 h-3.5" />
+                               <ExternalLink className="w-4 h-4" />
                              </a>
                            </div>
                          ))}
@@ -635,13 +635,13 @@ export const AdminDashboard: React.FC = () => {
               >
                 <div className={cn(
                   "w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-300",
-                  isActive ? "bg-lobo-primary text-lobo-secondary shadow-md shadow-lobo-primary/25" : "text-zinc-400"
+                  isActive ? "bg-lobo-primary text-lobo-secondary shadow-md shadow-lobo-primary/25" : "text-zinc-600"
                 )}>
                   <Icon className="w-5 h-5" />
                 </div>
                 <span className={cn(
                   "text-xs font-bold tracking-tight leading-none truncate max-w-full",
-                  isActive ? "text-lobo-primary font-black" : "text-zinc-500"
+                  isActive ? "text-lobo-primary font-black" : "text-zinc-600"
                 )}>
                   {item.label}
                 </span>

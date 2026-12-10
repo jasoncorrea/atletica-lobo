@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { cn } from '../../../lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
+import { ConfirmDeleteModal } from '../../../components/ConfirmDeleteModal';
 
 export const FinanceTab: React.FC = () => {
   const [subTab, setSubTab] = useState<'summary' | 'transactions' | 'categories'>('summary');
@@ -40,6 +41,10 @@ export const FinanceTab: React.FC = () => {
 
   // State para Filtro de Extrato
   const [filterCategory, setFilterCategory] = useState('');
+
+  // State para Confirmação de Exclusão
+  const [deleteTarget, setDeleteTarget] = useState<{ kind: 'transaction' | 'category'; id: string; name: string } | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const load = () => {
     const db = getDb();
@@ -92,9 +97,17 @@ export const FinanceTab: React.FC = () => {
     load();
   };
 
-  const deleteTransaction = async (id: string) => {
-    // Removed confirm as it can be unreliable in iframes
-    await deleteItem('transactions', id);
+  const confirmDeleteTarget = async () => {
+    if (!deleteTarget) return;
+    setIsDeleting(true);
+    try {
+      const col = deleteTarget.kind === 'category' ? 'financeCategories' : 'transactions';
+      await deleteItem(col, deleteTarget.id);
+      setDeleteTarget(null);
+      load();
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   const addCategory = async (e: React.FormEvent) => {
@@ -158,7 +171,7 @@ export const FinanceTab: React.FC = () => {
             onClick={() => setSubTab(item.id as any)}
             className={cn(
               "px-4 md:px-8 py-4 text-xs font-black uppercase tracking-widest transition-all relative whitespace-nowrap shrink-0",
-              subTab === item.id ? "text-lobo-secondary" : "text-zinc-400 hover:text-zinc-600"
+              subTab === item.id ? "text-lobo-secondary" : "text-zinc-600 hover:text-zinc-900"
             )}
           >
             {item.label}
@@ -225,7 +238,7 @@ export const FinanceTab: React.FC = () => {
               {/* Receivables/Payables */}
               <div className="bg-white border border-zinc-200 p-8 rounded-[2.5rem] shadow-sm flex flex-col justify-between">
                 <div>
-                  <p className="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-1">A receber</p>
+                  <p className="text-xs font-black text-zinc-600 uppercase tracking-widest mb-1">A receber</p>
                   <p className="text-2xl font-black text-zinc-900 tracking-tight">R$ 0,00</p>
                 </div>
                 <button 
@@ -238,7 +251,7 @@ export const FinanceTab: React.FC = () => {
 
               <div className="bg-white border border-zinc-200 p-8 rounded-[2.5rem] shadow-sm flex flex-col justify-between">
                 <div>
-                  <p className="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-1">A pagar</p>
+                  <p className="text-xs font-black text-zinc-600 uppercase tracking-widest mb-1">A pagar</p>
                   <p className="text-2xl font-black text-zinc-900 tracking-tight">R$ 0,00</p>
                 </div>
                 <button 
@@ -254,19 +267,19 @@ export const FinanceTab: React.FC = () => {
               <div className="relative z-10 h-full flex flex-col justify-between">
                 <div>
                   <div className="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center mb-6">
-                    <Activity className="w-6 h-6 text-lobo-primary" />
+                    <Activity className="w-6 h-6 text-lobo-secondary" />
                   </div>
                   <h4 className="text-xl font-black tracking-tight mb-2 uppercase">Resultado Atual</h4>
-                  <p className="text-4xl font-black text-lobo-primary tracking-tighter">{formatCurrency(getBalance())}</p>
+                  <p className="text-4xl font-black text-lobo-secondary tracking-tighter">{formatCurrency(getBalance())}</p>
                 </div>
                 <div className="mt-8 pt-8 border-t border-white/10 flex items-center justify-between">
                   <div className="text-center">
-                    <p className="text-[9px] font-bold text-white/50 uppercase tracking-widest mb-1">Entradas</p>
+                    <p className="text-xs font-bold text-white/75 uppercase tracking-widest mb-1">Entradas</p>
                     <p className="text-sm font-black text-green-400">{formatCurrency(transactions.filter(t => t.type === 'income').reduce((a, b) => a + b.amount, 0))}</p>
                   </div>
                   <div className="w-px h-8 bg-white/10" />
                   <div className="text-center">
-                    <p className="text-[9px] font-bold text-white/50 uppercase tracking-widest mb-1">Saídas</p>
+                    <p className="text-xs font-bold text-white/75 uppercase tracking-widest mb-1">Saídas</p>
                     <p className="text-sm font-black text-red-400">{formatCurrency(transactions.filter(t => t.type === 'expense').reduce((a, b) => a + b.amount, 0))}</p>
                   </div>
                 </div>
@@ -382,9 +395,9 @@ export const FinanceTab: React.FC = () => {
                   </div>
                   <button
                     type="button"
-                    onClick={() => deleteTransaction(t.id)}
+                    onClick={() => setDeleteTarget({ kind: 'transaction', id: t.id, name: t.description })}
                     aria-label={`Excluir lançamento ${t.description}`}
-                    className="w-11 h-11 shrink-0 rounded-xl bg-red-50 text-red-500 hover:bg-red-500 hover:text-white flex items-center justify-center active:scale-95 transition-all"
+                    className="w-11 h-11 shrink-0 rounded-xl bg-red-50 text-red-600 hover:bg-red-600 hover:text-white flex items-center justify-center active:scale-95 transition-all"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -418,10 +431,10 @@ export const FinanceTab: React.FC = () => {
                <table className="w-full text-left">
                   <thead>
                      <tr className="bg-zinc-50 border-b border-zinc-100">
-                        <th className="px-6 py-4 text-[10px] font-black text-zinc-400 uppercase tracking-widest">Data</th>
-                        <th className="px-6 py-4 text-[10px] font-black text-zinc-400 uppercase tracking-widest">Descrição</th>
-                        <th className="px-6 py-4 text-[10px] font-black text-zinc-400 uppercase tracking-widest">Conta</th>
-                        <th className="px-6 py-4 text-[10px] font-black text-zinc-400 uppercase tracking-widest text-right">Valor</th>
+                        <th className="px-6 py-4 text-xs font-black text-zinc-600 uppercase tracking-widest">Data</th>
+                        <th className="px-6 py-4 text-xs font-black text-zinc-600 uppercase tracking-widest">Descrição</th>
+                        <th className="px-6 py-4 text-xs font-black text-zinc-600 uppercase tracking-widest">Conta</th>
+                        <th className="px-6 py-4 text-xs font-black text-zinc-600 uppercase tracking-widest text-right">Valor</th>
                         <th className="px-6 py-4 w-20"></th>
                      </tr>
                   </thead>
@@ -429,36 +442,38 @@ export const FinanceTab: React.FC = () => {
                      {getFilteredTransactions().map(t => (
                         <tr key={t.id} className="group hover:bg-zinc-50/50 transition-colors">
                            <td className="px-6 py-4">
-                              <span className="text-[11px] font-bold text-zinc-400 tabular-nums">
+                              <span className="text-xs font-bold text-zinc-600 tabular-nums">
                                  {new Date(t.date).toLocaleDateString()}
                               </span>
                            </td>
                            <td className="px-6 py-4">
                               <div>
                                  <p className="text-sm font-black text-zinc-900 tracking-tight">{t.description}</p>
-                                 <span className="text-[9px] font-bold text-lobo-primary/60 uppercase tracking-widest">
+                                 <span className="text-xs font-bold text-lobo-primary uppercase tracking-wider">
                                     {categories.find(c => c.id === t.categoryId)?.name || 'Geral'}
                                  </span>
                               </div>
                            </td>
                            <td className="px-6 py-4">
-                              <span className="inline-flex items-center gap-1.5 px-2 py-1 bg-zinc-100 rounded-lg text-[9px] font-bold text-zinc-500 uppercase tracking-wider">
+                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-zinc-100 rounded-lg text-xs font-bold text-zinc-700 uppercase tracking-wider">
                                  {t.account}
                               </span>
                            </td>
                            <td className="px-6 py-4 text-right">
                               <span className={cn(
                                  "text-sm font-black tabular-nums",
-                                 t.type === 'income' ? "text-green-600" : "text-red-500"
+                                 t.type === 'income' ? "text-green-600" : "text-red-600"
                               )}>
                                  {t.type === 'income' ? '+' : '-'} {formatCurrency(t.amount).replace('R$', '').trim()}
                               </span>
-                              <span className="ml-1 text-[10px] font-bold text-zinc-400">BRL</span>
+                              <span className="ml-1 text-xs font-bold text-zinc-600">BRL</span>
                            </td>
                            <td className="px-6 py-4">
                               <button 
-                                 onClick={() => deleteTransaction(t.id)}
-                                 className="w-8 h-8 rounded-lg bg-red-50 text-red-400 flex items-center justify-center opacity-100 lg:opacity-0 lg:group-hover:opacity-100 hover:bg-red-500 hover:text-white transition-all shadow-sm"
+                                 type="button"
+                                 onClick={() => setDeleteTarget({ kind: 'transaction', id: t.id, name: t.description })}
+                                 aria-label={`Excluir lançamento ${t.description}`}
+                                 className="w-11 h-11 ml-auto rounded-xl bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-600 hover:text-white active:scale-95 transition-all shadow-sm"
                               >
                                  <Trash2 className="w-4 h-4" />
                               </button>
@@ -469,8 +484,8 @@ export const FinanceTab: React.FC = () => {
                </table>
              </div>
              {getFilteredTransactions().length === 0 && (
-                <div className="py-24 flex flex-col items-center justify-center text-center opacity-20">
-                   <Activity className="w-16 h-16 mb-4" />
+                <div className="py-24 flex flex-col items-center justify-center text-center text-zinc-500">
+                   <Activity className="w-16 h-16 mb-4 opacity-40" />
                    <p className="text-sm font-bold uppercase tracking-widest">Nenhum lançamento registrado</p>
                 </div>
              )}
@@ -483,17 +498,17 @@ export const FinanceTab: React.FC = () => {
            <div className="bg-white border border-zinc-200 p-8 rounded-[2.5rem] shadow-sm h-fit">
               <h3 className="text-xl font-black text-zinc-900 tracking-tight uppercase mb-6">Nova Categoria</h3>
               <form onSubmit={addCategory} className="space-y-4">
-                 <div>
-                    <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-1.5 block">Nome da Categoria</label>
+                  <div>
+                    <label className="text-xs font-black text-zinc-600 uppercase tracking-widest mb-1.5 block">Nome da Categoria</label>
                     <input 
-                       className="w-full bg-zinc-100 border-none rounded-2xl p-4 text-sm font-bold placeholder:text-zinc-300 focus:ring-2 focus:ring-lobo-primary transition-all"
+                       className="w-full bg-zinc-100 border-none rounded-2xl p-4 text-sm font-bold placeholder:text-zinc-500 focus:ring-2 focus:ring-lobo-primary transition-all"
                        placeholder="Ex: EVENTOS, UNIFORMES..."
                        value={newCatName} 
                        onChange={e => setNewCatName(e.target.value)}
                        required 
                     />
                  </div>
-                 <button className="w-full bg-lobo-dark text-white p-4 rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl hover:bg-lobo-primary transition-all">
+                 <button className="w-full bg-lobo-dark text-white p-4 rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl hover:bg-lobo-primary active:scale-95 transition-all">
                     Criar Categoria
                  </button>
               </form>
@@ -510,9 +525,14 @@ export const FinanceTab: React.FC = () => {
                        </div>
                        <div className="flex items-center gap-2">
                           {c.isDefault ? (
-                             <span className="px-2 py-0.5 bg-zinc-200 rounded-md text-[8px] font-black text-zinc-500 uppercase">Sistema</span>
+                             <span className="px-2.5 py-1 bg-zinc-200 rounded-md text-xs font-black text-zinc-700 uppercase">Sistema</span>
                           ) : (
-                             <button onClick={() => deleteTransaction(c.id)} className="w-11 h-11 md:w-auto md:h-auto flex items-center justify-center rounded-xl text-zinc-400 hover:text-red-500 transition-colors">
+                             <button
+                                type="button"
+                                onClick={() => setDeleteTarget({ kind: 'category', id: c.id, name: c.name })}
+                                aria-label={`Excluir categoria ${c.name}`}
+                                className="w-11 h-11 flex items-center justify-center rounded-xl bg-red-50 text-red-600 hover:bg-red-600 hover:text-white active:scale-95 transition-all"
+                             >
                                 <Trash2 className="w-4 h-4" />
                              </button>
                           )}
@@ -646,8 +666,17 @@ export const FinanceTab: React.FC = () => {
                   </div>
                </motion.div>
             </div>
-         )}
-      </AnimatePresence>
-    </div>
-  );
-};
+          )}
+       </AnimatePresence>
+
+       <ConfirmDeleteModal
+         isOpen={!!deleteTarget}
+         title={deleteTarget?.kind === 'category' ? 'Excluir Categoria' : 'Excluir Lançamento'}
+         itemName={deleteTarget?.name || ''}
+         isLoading={isDeleting}
+         onCancel={() => !isDeleting && setDeleteTarget(null)}
+         onConfirm={confirmDeleteTarget}
+       />
+     </div>
+   );
+ };

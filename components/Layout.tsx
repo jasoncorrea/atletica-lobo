@@ -39,9 +39,9 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             </div>
             <div>
               {!isAdmin ? (
-                 <button onClick={() => navigate('/login')} className="text-sm bg-white/20 hover:bg-white/30 px-3 py-1 rounded transition">Admin</button>
+                 <button onClick={() => navigate('/login')} className="min-h-[44px] text-sm bg-white/20 hover:bg-white/30 px-4 py-2 rounded-xl font-bold transition active:scale-95">Admin</button>
               ) : (
-                 <button onClick={() => navigate('/')} className="text-sm bg-white text-lobo-primary font-bold px-3 py-1 rounded">Sair</button>
+                 <button onClick={() => navigate('/')} className="min-h-[44px] text-sm bg-white text-lobo-primary font-bold px-4 py-2 rounded-xl active:scale-95">Sair</button>
               )}
             </div>
           </div>
@@ -56,13 +56,13 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
       </main>
 
       {!isAdmin && (
-        <footer className="bg-gray-900 text-gray-500 py-6 text-center text-xs">
+        <footer className="bg-gray-900 text-zinc-300 py-6 text-center text-xs">
           <p>© 2026 Atlética Lobo. O maior do sul.</p>
           <div className="flex justify-center items-center mt-2 space-x-2">
              {cloudActive ? (
-               <span className="text-green-500 font-bold">● Cloud Online</span>
+               <span className="text-green-400 font-bold">● Cloud Online</span>
              ) : (
-               <span className="text-gray-600">● Modo Local</span>
+               <span className="text-zinc-300">● Modo Local</span>
              )}
           </div>
         </footer>

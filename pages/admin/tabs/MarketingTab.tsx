@@ -288,27 +288,27 @@ export const MarketingTab: React.FC = () => {
                 <p className="text-xs font-black text-emerald-500 uppercase tracking-widest">{topMember.shares} Shares</p>
               </div>
             ) : (
-              <p className="text-xl font-black text-zinc-300 italic">AGUARDANDO...</p>
+              <p className="text-xl font-black text-zinc-500 italic">AGUARDANDO...</p>
             )}
           </div>
           <div className="flex items-center gap-2 pt-6">
              <div className="w-2 h-2 rounded-full bg-emerald-500" />
-             <span className="text-[9px] font-black text-zinc-400 uppercase tracking-widest italic">Liderando o Ranking</span>
+             <span className="text-xs font-black text-zinc-600 uppercase tracking-widest italic">Liderando o Ranking</span>
           </div>
         </div>
 
         <div className="lg:col-span-1 bg-cyan-500 p-8 rounded-[2.5rem] shadow-xl shadow-cyan-500/20 text-white flex flex-col justify-between">
-           <div className="flex justify-between items-start">
-              <h4 className="text-[10px] font-black text-white/60 uppercase tracking-[0.2em]">Canais de Mídia</h4>
-              <BarChart2 className="w-5 h-5 text-white/40" />
+            <div className="flex justify-between items-start">
+              <h4 className="text-xs font-black text-white/90 uppercase tracking-[0.2em]">Canais de Mídia</h4>
+              <BarChart2 className="w-5 h-5 text-white/80" />
            </div>
            <div>
               <h3 className="text-4xl font-black tracking-tighter">{posts.length}</h3>
-              <p className="text-xs font-bold text-white/60 uppercase mt-1 tracking-widest">Postagens Monitoradas</p>
+              <p className="text-xs font-bold text-white/90 uppercase mt-1 tracking-widest">Postagens Monitoradas</p>
            </div>
-           <div className="pt-6 border-t border-white/10 flex items-center gap-2">
-              <Sparkles className="w-3 h-3" />
-              <span className="text-[9px] font-black uppercase tracking-widest">Estratégia Lobos 2026</span>
+           <div className="pt-6 border-t border-white/20 flex items-center gap-2">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span className="text-xs font-black uppercase tracking-widest">Estratégia Lobos 2026</span>
            </div>
         </div>
       </section>
@@ -376,7 +376,7 @@ export const MarketingTab: React.FC = () => {
                   {postStats.slice(0, 4).map((p, i) => (
                     <div key={i} className="flex items-center gap-2">
                       <div className="w-3 h-3 rounded-full" style={{ backgroundColor: COLORS[i % COLORS.length] }} />
-                      <span className="text-[10px] font-black text-zinc-400 uppercase tracking-tight">{p.name}</span>
+                      <span className="text-xs font-black text-zinc-600 uppercase tracking-tight">{p.name}</span>
                     </div>
                   ))}
                </div>
@@ -396,9 +396,9 @@ export const MarketingTab: React.FC = () => {
             </h3>
             <form onSubmit={handleAddMember} className="flex flex-col sm:flex-row gap-3">
               <div className="relative flex-1">
-                <User className="absolute left-5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-300" />
+                <User className="absolute left-5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
                 <input 
-                  className="w-full bg-white border border-zinc-200 rounded-2xl pl-12 pr-6 py-4 text-sm font-bold focus:ring-2 focus:ring-lobo-primary outline-none transition-all placeholder:text-zinc-300"
+                  className="w-full bg-white border border-zinc-200 rounded-2xl pl-12 pr-6 py-4 text-sm font-bold focus:ring-2 focus:ring-lobo-primary outline-none transition-all placeholder:text-zinc-500"
                   placeholder="Nome COMPLETO do Fiscal"
                   value={memberName}
                   onChange={e => setMemberName(e.target.value)}
@@ -416,10 +416,10 @@ export const MarketingTab: React.FC = () => {
 
           <div className="bg-white border border-zinc-100 rounded-[2rem] sm:rounded-[3rem] overflow-hidden shadow-sm">
              <div className="px-5 sm:px-8 py-5 sm:py-6 border-b border-zinc-50 bg-zinc-50/50 flex items-center justify-between">
-                <span className="text-[10px] font-black uppercase tracking-widest text-zinc-400">Tropa Ativa</span>
+                <span className="text-xs font-black uppercase tracking-widest text-zinc-600">Tropa Ativa</span>
                 <div className="flex items-center gap-2 px-3 py-1 bg-white rounded-full border border-zinc-100">
                    <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                   <span className="text-[9px] font-black text-zinc-600">{members.length} Agentes</span>
+                   <span className="text-xs font-black text-zinc-700">{members.length} Agentes</span>
                 </div>
              </div>
              <div className="divide-y divide-zinc-50 max-h-[500px] overflow-y-auto custom-scrollbar">
@@ -442,7 +442,7 @@ export const MarketingTab: React.FC = () => {
                         onClick={() => requestRemoveMember(m)}
                         aria-label={`Excluir membro ${m.name}`}
                         title="Excluir membro"
-                        className="w-11 h-11 md:w-10 md:h-10 shrink-0 flex items-center justify-center text-zinc-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all active:scale-95"
+                        className="w-11 h-11 shrink-0 flex items-center justify-center bg-red-50 text-red-600 hover:text-white hover:bg-red-600 rounded-xl transition-all active:scale-95"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -462,9 +462,9 @@ export const MarketingTab: React.FC = () => {
             </h3>
             <form onSubmit={handleAddPost} className="space-y-4">
               <div className="relative">
-                <Hash className="absolute left-5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-300" />
+                <Hash className="absolute left-5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
                 <input 
-                  className="w-full bg-white border border-zinc-200 rounded-2xl pl-12 pr-6 py-4 text-sm font-bold focus:ring-2 focus:ring-lobo-primary outline-none transition-all placeholder:text-zinc-300"
+                  className="w-full bg-white border border-zinc-200 rounded-2xl pl-12 pr-6 py-4 text-sm font-bold focus:ring-2 focus:ring-lobo-primary outline-none transition-all placeholder:text-zinc-500"
                   placeholder="Título da Campanha / Postagem"
                   value={postTitle}
                   onChange={e => setPostTitle(e.target.value)}
@@ -473,9 +473,9 @@ export const MarketingTab: React.FC = () => {
               </div>
               <div className="flex flex-col sm:flex-row gap-3">
                 <div className="relative flex-1">
-                  <LinkIcon className="absolute left-5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-300" />
+                  <LinkIcon className="absolute left-5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
                   <input 
-                    className="w-full bg-white border border-zinc-200 rounded-2xl pl-12 pr-6 py-4 text-sm font-bold focus:ring-2 focus:ring-lobo-primary outline-none transition-all placeholder:text-zinc-300"
+                    className="w-full bg-white border border-zinc-200 rounded-2xl pl-12 pr-6 py-4 text-sm font-bold focus:ring-2 focus:ring-lobo-primary outline-none transition-all placeholder:text-zinc-500"
                     placeholder="URL de Redirecionamento"
                     value={postLink}
                     onChange={e => setPostLink(e.target.value)}
@@ -524,7 +524,7 @@ export const MarketingTab: React.FC = () => {
                         onClick={() => requestRemovePost(p)}
                         aria-label={`Excluir publicação ${p.title}`}
                         title="Excluir publicação"
-                        className="w-11 h-11 md:w-10 md:h-10 shrink-0 flex items-center justify-center text-zinc-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all active:scale-95"
+                        className="w-11 h-11 shrink-0 flex items-center justify-center bg-red-50 text-red-600 hover:text-white hover:bg-red-600 rounded-xl transition-all active:scale-95"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>

@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import { cn } from '../../../lib/utils';
 import * as XLSX from 'xlsx';
+import { ConfirmDeleteModal } from '../../../components/ConfirmDeleteModal';
 
 export const SociosTab: React.FC = () => {
   const [socios, setSocios] = useState<Socio[]>([]);
@@ -35,6 +36,8 @@ export const SociosTab: React.FC = () => {
   const [importStatus, setImportStatus] = useState<{success: boolean, message: string} | null>(null);
   const [selectedSocio, setSelectedSocio] = useState<Socio | null>(null);
   const [activeFilters, setActiveFilters] = useState<string[]>(['Ativo', '2026']);
+  const [deleteTarget, setDeleteTarget] = useState<{ kind: 'single'; socio: Socio } | { kind: 'all' } | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const load = () => {
     const db = getDb();
@@ -162,9 +165,19 @@ export const SociosTab: React.FC = () => {
     }
   };
 
-  const clearSocios = async () => {
-    // Removed confirm as it can be unreliable in iframes
-    await clearCollection('socios');
+  const confirmDeleteTarget = async () => {
+    if (!deleteTarget) return;
+    setIsDeleting(true);
+    try {
+      if (deleteTarget.kind === 'all') {
+        await clearCollection('socios');
+      } else {
+        await deleteItem('socios', deleteTarget.socio.id);
+      }
+      setDeleteTarget(null);
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   const toggleFilter = (filter: string) => {
@@ -224,13 +237,15 @@ export const SociosTab: React.FC = () => {
             <Users className="w-8 h-8 text-lobo-secondary" />
             Gestão de Associados
           </h2>
-          <p className="text-sm font-bold text-zinc-400 mt-1 uppercase tracking-widest">Controle operacional e financeiro da base</p>
+          <p className="text-sm font-bold text-zinc-600 mt-1 uppercase tracking-widest">Controle operacional e financeiro da base</p>
         </div>
         
         <div className="flex items-center gap-3">
            <button 
-             onClick={clearSocios}
-             className="px-4 py-2 text-[10px] font-black text-red-500 uppercase tracking-widest hover:bg-red-50 rounded-xl transition-all"
+             type="button"
+             onClick={() => setDeleteTarget({ kind: 'all' })}
+             disabled={socios.length === 0}
+             className="min-h-[44px] px-4 py-2.5 text-xs font-black text-red-600 bg-red-50 uppercase tracking-widest hover:bg-red-600 hover:text-white rounded-xl transition-all active:scale-95 disabled:opacity-40"
            >
              Limpar Base
            </button>
@@ -410,9 +425,9 @@ export const SociosTab: React.FC = () => {
                 </button>
                 <button
                   type="button"
-                  onClick={() => deleteItem('socios', s.id)}
+                  onClick={() => setDeleteTarget({ kind: 'single', socio: s })}
                   aria-label={`Excluir sócio ${s.name}`}
-                  className="w-11 h-11 shrink-0 rounded-xl bg-red-50 text-red-500 hover:bg-red-500 hover:text-white flex items-center justify-center active:scale-95 transition-all"
+                  className="w-11 h-11 shrink-0 rounded-xl bg-red-50 text-red-600 hover:bg-red-600 hover:text-white flex items-center justify-center active:scale-95 transition-all"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -452,11 +467,11 @@ export const SociosTab: React.FC = () => {
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="bg-zinc-50/80 border-b border-zinc-100">
-                    <th className="px-8 py-5 text-[10px] font-black text-zinc-400 uppercase tracking-widest">Associado</th>
-                    <th className="px-8 py-5 text-[10px] font-black text-zinc-400 uppercase tracking-widest">Matrícula (RA)</th>
-                    <th className="px-8 py-5 text-[10px] font-black text-zinc-400 uppercase tracking-widest">Assinatura</th>
-                    <th className="px-8 py-5 text-[10px] font-black text-zinc-400 uppercase tracking-widest">Vencimento</th>
-                    <th className="px-8 py-5 text-[10px] font-black text-zinc-400 uppercase tracking-widest text-right">Ação</th>
+                    <th className="px-8 py-5 text-xs font-black text-zinc-600 uppercase tracking-widest">Associado</th>
+                    <th className="px-8 py-5 text-xs font-black text-zinc-600 uppercase tracking-widest">Matrícula (RA)</th>
+                    <th className="px-8 py-5 text-xs font-black text-zinc-600 uppercase tracking-widest">Assinatura</th>
+                    <th className="px-8 py-5 text-xs font-black text-zinc-600 uppercase tracking-widest">Vencimento</th>
+                    <th className="px-8 py-5 text-xs font-black text-zinc-600 uppercase tracking-widest text-right">Ação</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-100">
@@ -465,22 +480,22 @@ export const SociosTab: React.FC = () => {
                       <td className="px-8 py-5">
                         <button 
                           onClick={() => setSelectedSocio(s)}
-                          className="flex flex-col items-start"
+                          className="flex flex-col items-start text-left"
                         >
                           <span className="text-sm font-black text-zinc-900 group-hover:text-lobo-primary transition-colors tracking-tight uppercase leading-tight select-none">
                             {s.name}
                           </span>
-                          <span className="text-[9px] font-bold text-zinc-400 mt-0.5 select-none">{s.cpf ? `CPF: ${s.cpf}` : 'Sem identificação'}</span>
+                          <span className="text-xs font-bold text-zinc-600 mt-0.5 select-none">{s.cpf ? `CPF: ${s.cpf}` : 'Sem identificação'}</span>
                         </button>
                       </td>
                       <td className="px-8 py-5">
-                        <span className="text-[11px] font-black text-zinc-400 tabular-nums flex items-center gap-1.5">
-                           <Hash className="w-3 h-3" />
+                        <span className="text-xs font-black text-zinc-600 tabular-nums flex items-center gap-1.5">
+                           <Hash className="w-3.5 h-3.5" />
                            {s.ra || '---'}
                         </span>
                       </td>
                       <td className="px-8 py-5">
-                        <span className="text-[10px] font-black text-zinc-500 uppercase tracking-tight bg-zinc-100 px-3 py-1 rounded-lg">
+                        <span className="text-xs font-black text-zinc-700 uppercase tracking-tight bg-zinc-100 px-3 py-1 rounded-lg">
                            {s.plan || 'Plano Padrão'}
                         </span>
                       </td>
@@ -488,7 +503,7 @@ export const SociosTab: React.FC = () => {
                         <div className="flex items-center gap-2">
                            <div className={cn("w-1.5 h-1.5 rounded-full shadow-sm", isSocioActive(s) ? "bg-green-500" : "bg-amber-500")} />
                            <span className={cn(
-                             "text-[10px] font-black uppercase tracking-widest",
+                             "text-xs font-black uppercase tracking-wider",
                              isSocioActive(s) ? "text-green-600" : "text-amber-600"
                            )}>
                              {s.expiryDate || '---'}
@@ -497,8 +512,11 @@ export const SociosTab: React.FC = () => {
                       </td>
                       <td className="px-8 py-5 text-right">
                         <button 
-                           onClick={() => deleteItem('socios', s.id)}
-                           className="w-9 h-9 rounded-xl text-zinc-200 hover:text-red-500 hover:bg-red-50 flex items-center justify-center transition-all opacity-100 lg:opacity-0 lg:group-hover:opacity-100 shadow-sm bg-white"
+                           type="button"
+                           onClick={() => setDeleteTarget({ kind: 'single', socio: s })}
+                           aria-label={`Excluir sócio ${s.name}`}
+                           title="Excluir sócio"
+                           className="w-11 h-11 ml-auto rounded-xl bg-red-50 text-red-600 hover:bg-red-600 hover:text-white flex items-center justify-center active:scale-95 transition-all"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -508,9 +526,9 @@ export const SociosTab: React.FC = () => {
                   {filteredSocios.length === 0 && (
                     <tr>
                       <td colSpan={5} className="py-24 text-center">
-                         <div className="flex flex-col items-center justify-center opacity-20">
-                            <Users className="w-16 h-16 mb-4" />
-                            <p className="text-sm font-black text-zinc-900 uppercase tracking-widest italic">Base de dados vazia para esta busca</p>
+                         <div className="flex flex-col items-center justify-center text-zinc-500">
+                            <Users className="w-16 h-16 mb-4 text-zinc-400" />
+                            <p className="text-sm font-black text-zinc-600 uppercase tracking-widest italic">Base de dados vazia para esta busca</p>
                          </div>
                       </td>
                     </tr>
@@ -642,16 +660,32 @@ export const SociosTab: React.FC = () => {
             </div>
             <div className="flex-1 space-y-2">
                <h4 className="text-lg font-black tracking-tight uppercase">Guia de Importação Eficiente</h4>
-               <p className="text-[11px] font-medium text-zinc-400 leading-relaxed max-w-2xl">
+               <p className="text-xs font-medium text-zinc-600 leading-relaxed max-w-2xl">
                   Ao exportar da Datletica, certifique-se de manter as colunas originais: <span className="text-zinc-900 font-black">Comprador, RA, Cpf do Comprador, Telefone do Comprador</span> e <span className="text-zinc-900 font-black">Fim do Plano</span>. O sistema prioriza dados limpos para garantir uma gestão de acesso impecável eventos e jogos universitários.
                </p>
             </div>
-            <div className="flex flex-col items-center lg:items-end opacity-20">
+            <div className="flex flex-col items-center lg:items-end text-zinc-500">
                <Zap className="w-8 h-8 mb-2" />
-               <span className="text-[8px] font-black uppercase tracking-[0.4em]">Integrated DB</span>
+               <span className="text-xs font-black uppercase tracking-[0.25em]">Integrated DB</span>
             </div>
          </div>
       </footer>
+
+      <ConfirmDeleteModal
+        isOpen={!!deleteTarget}
+        title={deleteTarget?.kind === 'all' ? 'Limpar Base de Sócios' : 'Excluir Associado'}
+        itemName={
+          deleteTarget?.kind === 'all'
+            ? `todos os ${socios.length} sócios cadastrados`
+            : deleteTarget?.kind === 'single'
+              ? deleteTarget.socio.name
+              : ''
+        }
+        confirmLabel={deleteTarget?.kind === 'all' ? 'Limpar Tudo' : 'Sim, Excluir'}
+        isLoading={isDeleting}
+        onCancel={() => !isDeleting && setDeleteTarget(null)}
+        onConfirm={confirmDeleteTarget}
+      />
     </div>
   );
 };

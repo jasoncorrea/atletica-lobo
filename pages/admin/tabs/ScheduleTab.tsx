@@ -33,6 +33,7 @@ import {
 } from 'lucide-react';
 import { cn } from '../../../lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
+import { ConfirmDeleteModal } from '../../../components/ConfirmDeleteModal';
 
 const DEFAULT_CATEGORY_COLORS: Record<string, string> = {
   'REUNIÃO': '#3b82f6',
@@ -70,6 +71,7 @@ export const ScheduleTab: React.FC = () => {
   const [newCategoryName, setNewCategoryName] = useState('');
   const [newCategoryColor, setNewCategoryColor] = useState('#4285F4');
   const [confirmDelete, setConfirmDelete] = useState<{ id: string, title: string } | null>(null);
+  const [categoryToDelete, setCategoryToDelete] = useState<{ name: string; isDefault: boolean } | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [startDateInput, setStartDateInput] = useState(format(new Date(), "yyyy-MM-dd'T'HH:mm"));
   const [endDateInput, setEndDateInput] = useState('');
@@ -201,6 +203,26 @@ export const ScheduleTab: React.FC = () => {
     }
   };
 
+  const handleDeleteCategory = async () => {
+    if (!categoryToDelete) return;
+    setIsSavingCategory(true);
+    try {
+      const newConfig = { ...config };
+      if (categoryToDelete.isDefault) {
+        newConfig.deletedDefaultCategories = [...(newConfig.deletedDefaultCategories || []), categoryToDelete.name];
+      } else if (newConfig.customEventCategories) {
+        const updatedCustom = { ...newConfig.customEventCategories };
+        delete updatedCustom[categoryToDelete.name];
+        newConfig.customEventCategories = updatedCustom;
+      }
+      setConfig(newConfig);
+      await saveConfig(newConfig);
+      setCategoryToDelete(null);
+    } finally {
+      setIsSavingCategory(false);
+    }
+  };
+
   const filteredEvents = events.filter(e => 
     e.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
     e.category.toLowerCase().includes(searchTerm.toLowerCase())
@@ -248,7 +270,7 @@ export const ScheduleTab: React.FC = () => {
           <div className="min-w-[540px] md:min-w-0">
             <div className="grid grid-cols-7 gap-1 mb-4">
               {weekdays.map((d, idx) => (
-                <div key={`weekday-${monthKey}-${idx}`} className="text-center text-[10px] font-black text-zinc-300 py-2">
+                <div key={`weekday-${monthKey}-${idx}`} className="text-center text-xs font-black text-zinc-600 py-2">
                   {d}
                 </div>
               ))}
@@ -298,7 +320,7 @@ export const ScheduleTab: React.FC = () => {
                         </button>
                       ))}
                       {dayEvents.length > 6 && (
-                        <div className="text-[7px] font-black text-center text-zinc-300 uppercase pt-0.5">
+                        <div className="text-xs font-black text-center text-zinc-600 uppercase pt-0.5">
                           +{dayEvents.length - 6} mais
                         </div>
                       )}
@@ -442,9 +464,11 @@ export const ScheduleTab: React.FC = () => {
                           {event.category}
                        </span>
                        <button 
+                        type="button"
                         onClick={() => setConfirmDelete({ id: event.id, title: event.title })}
                         disabled={isSaving}
-                        className="opacity-100 lg:opacity-60 lg:hover:opacity-100 w-11 h-11 md:w-auto md:h-auto flex items-center justify-center p-2 text-zinc-400 hover:text-red-500 transition-all active:scale-90 disabled:opacity-30"
+                        aria-label={`Excluir compromisso ${event.title}`}
+                        className="w-11 h-11 flex items-center justify-center rounded-xl bg-red-50 text-red-600 hover:bg-red-600 hover:text-white transition-all active:scale-95 disabled:opacity-30 shrink-0"
                         title="Excluir Compromisso"
                        >
                           <Trash2 className="w-4 h-4" />
@@ -452,25 +476,25 @@ export const ScheduleTab: React.FC = () => {
                     </div>
                     <h4 className="text-xs font-black text-zinc-900 uppercase leading-tight mb-2">{event.title}</h4>
                     <div className="flex items-center gap-4">
-                       <div className="flex items-center gap-1.5 text-zinc-400">
+                       <div className="flex items-center gap-1.5 text-zinc-600">
                           <Clock className="w-3.5 h-3.5" />
-                          <span className="text-[9px] font-bold uppercase">{format(new Date(event.date), "dd 'de' MMM", { locale: ptBR })}</span>
+                          <span className="text-xs font-bold uppercase">{format(new Date(event.date), "dd 'de' MMM", { locale: ptBR })}</span>
                        </div>
                        {event.location && (
-                         <div className="flex items-center gap-1.5 text-zinc-400">
+                         <div className="flex items-center gap-1.5 text-zinc-600">
                             <MapPin className="w-3.5 h-3.5" />
-                            <span className="text-[9px] font-bold uppercase truncate max-w-[100px]">{event.location}</span>
+                            <span className="text-xs font-bold uppercase truncate max-w-[120px]">{event.location}</span>
                          </div>
                        )}
                     </div>
                   </div>
                 ))
               ) : (
-                <div className="flex flex-col items-center justify-center py-20 text-center opacity-40">
+                <div className="flex flex-col items-center justify-center py-20 text-center">
                    <div className="w-16 h-16 rounded-3xl bg-zinc-50 flex items-center justify-center mb-4">
-                      <Sparkles className="w-8 h-8 text-zinc-200" />
+                      <Sparkles className="w-8 h-8 text-zinc-400" />
                    </div>
-                   <p className="text-[10px] font-black uppercase tracking-widest text-zinc-400">Agenda limpa por enquanto</p>
+                   <p className="text-xs font-black uppercase tracking-widest text-zinc-600">Agenda limpa por enquanto</p>
                 </div>
               )}
             </div>
@@ -517,17 +541,10 @@ export const ScheduleTab: React.FC = () => {
                           <span className="font-bold text-sm text-zinc-700 uppercase tracking-wide truncate">{cat}</span>
                         </div>
                         <button 
-                          onClick={() => {
-                            const newConfig = { ...config };
-                            if (isDefault) {
-                              newConfig.deletedDefaultCategories = [...(newConfig.deletedDefaultCategories || []), cat];
-                            } else if (newConfig.customEventCategories) {
-                              delete newConfig.customEventCategories[cat];
-                            }
-                            setConfig(newConfig);
-                            saveConfig(newConfig);
-                          }}
-                          className="text-red-500 text-xs font-bold uppercase tracking-wider opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity px-3 py-2 hover:bg-red-50 rounded-lg shrink-0"
+                          type="button"
+                          onClick={() => setCategoryToDelete({ name: cat, isDefault })}
+                          aria-label={`Excluir categoria ${cat}`}
+                          className="min-h-[44px] min-w-[44px] px-3 py-2 bg-red-50 text-red-600 hover:bg-red-600 hover:text-white text-xs font-black uppercase tracking-wider rounded-xl active:scale-95 transition-all shrink-0"
                         >
                           Excluir
                         </button>
@@ -745,28 +762,39 @@ export const ScheduleTab: React.FC = () => {
                 <Trash2 className="w-10 h-10" />
               </div>
               <h3 className="text-xl font-black text-zinc-900 uppercase tracking-tight mb-2">Excluir Compromisso?</h3>
-              <p className="text-[10px] text-zinc-400 font-bold uppercase tracking-widest leading-relaxed mb-8">
-                Você está prestes a remover o evento <span className="text-zinc-900">"{confirmDelete.title}"</span>. Esta ação não pode ser desfeita.
+              <p className="text-xs text-zinc-600 font-bold leading-relaxed mb-8">
+                Você está prestes a remover o evento <span className="text-zinc-900 font-black">"{confirmDelete.title}"</span>. Esta ação não pode ser desfeita.
               </p>
               <div className="flex gap-3">
                 <button 
+                  type="button"
                   onClick={() => setConfirmDelete(null)}
-                  className="flex-1 py-4 border border-zinc-100 text-zinc-400 font-black text-[10px] uppercase tracking-widest rounded-2xl hover:bg-zinc-50"
+                  className="flex-1 min-h-[44px] py-3.5 border border-zinc-200 text-zinc-700 font-black text-xs uppercase tracking-widest rounded-2xl hover:bg-zinc-50 active:scale-95 transition-all"
                 >
                   Cancelar
                 </button>
                 <button 
+                  type="button"
                   onClick={handleDeleteEvent}
                   disabled={isSaving}
-                  className="flex-1 py-4 bg-red-500 text-white font-black text-[10px] uppercase tracking-widest rounded-2xl shadow-xl shadow-red-500/20 hover:scale-105 active:scale-95 transition-all"
+                  className="flex-1 min-h-[44px] py-3.5 bg-red-600 text-white font-black text-xs uppercase tracking-widest rounded-2xl shadow-xl shadow-red-600/20 hover:bg-red-700 active:scale-95 transition-all"
                 >
-                  {isSaving ? 'Limpando...' : 'Sim, Excluir'}
+                  {isSaving ? 'Excluindo...' : 'Sim, Excluir'}
                 </button>
               </div>
             </motion.div>
           </>
         )}
       </AnimatePresence>
+
+      <ConfirmDeleteModal
+        isOpen={!!categoryToDelete}
+        title="Excluir Categoria"
+        itemName={categoryToDelete?.name || ''}
+        isLoading={isSavingCategory}
+        onCancel={() => !isSavingCategory && setCategoryToDelete(null)}
+        onConfirm={handleDeleteCategory}
+      />
     </div>
   );
 };

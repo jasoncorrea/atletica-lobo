@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { cn } from '../../../lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
+import { ConfirmDeleteModal } from '../../../components/ConfirmDeleteModal';
 
 const SIZES = ['Único', 'PP', 'P', 'M', 'G', 'GG', 'XG', 'XXG'];
 
@@ -35,6 +36,8 @@ export const InventoryTab: React.FC = () => {
   const [priceMember, setPriceMember] = useState('');
   const [priceNonMember, setPriceNonMember] = useState('');
   const [imgUrl, setImgUrl] = useState<string | null>(null);
+  const [productToDelete, setProductToDelete] = useState<Product | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const load = () => {
     const all = getDb().products || [];
@@ -69,9 +72,15 @@ export const InventoryTab: React.FC = () => {
     setSubTab('add');
   };
 
-  const handleDelete = async (id: string) => {
-    // Removed confirm as it can be unreliable in iframes
-    await deleteItem('products', id);
+  const confirmDelete = async () => {
+    if (!productToDelete) return;
+    setIsDeleting(true);
+    try {
+      await deleteItem('products', productToDelete.id);
+      setProductToDelete(null);
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -130,15 +139,15 @@ export const InventoryTab: React.FC = () => {
             <Package className="w-8 h-8 text-lobo-primary" />
             Gestão de Estoque
           </h2>
-          <p className="text-sm font-bold text-zinc-400 mt-1 uppercase tracking-widest">Produtos, Uniformes e Acessórios</p>
+          <p className="text-sm font-bold text-zinc-600 mt-1 uppercase tracking-widest">Produtos, Uniformes e Acessórios</p>
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3 bg-zinc-100/50 p-2 rounded-2xl border border-zinc-200 w-full sm:w-auto">
           <button 
             onClick={() => { setSubTab('list'); resetForm(); }}
             className={cn(
-              "flex-1 sm:flex-none px-4 sm:px-6 py-3 rounded-xl text-xs sm:text-[10px] font-black uppercase tracking-widest transition-all",
-              subTab === 'list' ? "bg-lobo-secondary text-lobo-dark shadow-xl" : "text-zinc-500 hover:text-zinc-800"
+              "flex-1 sm:flex-none px-4 sm:px-6 py-3 min-h-[44px] rounded-xl text-xs font-black uppercase tracking-widest transition-all",
+              subTab === 'list' ? "bg-lobo-secondary text-lobo-dark shadow-xl" : "text-zinc-600 hover:text-zinc-900"
             )}
           >
             Estoque Atual
@@ -146,8 +155,8 @@ export const InventoryTab: React.FC = () => {
           <button 
             onClick={() => setSubTab('add')}
             className={cn(
-              "flex-1 sm:flex-none px-4 sm:px-6 py-3 rounded-xl text-xs sm:text-[10px] font-black uppercase tracking-widest transition-all flex items-center justify-center gap-2",
-              subTab === 'add' ? "bg-lobo-secondary text-lobo-dark shadow-xl" : "text-zinc-500 hover:text-zinc-800"
+              "flex-1 sm:flex-none px-4 sm:px-6 py-3 min-h-[44px] rounded-xl text-xs font-black uppercase tracking-widest transition-all flex items-center justify-center gap-2",
+              subTab === 'add' ? "bg-lobo-secondary text-lobo-dark shadow-xl" : "text-zinc-600 hover:text-zinc-900"
             )}
           >
             <Plus className="w-3.5 h-3.5" />
@@ -165,7 +174,7 @@ export const InventoryTab: React.FC = () => {
                  <Box className="w-6 h-6" />
               </div>
               <div>
-                <p className="text-[10px] font-black text-zinc-400 uppercase tracking-widest leading-none mb-1">Total Itens</p>
+                <p className="text-xs font-black text-zinc-600 uppercase tracking-widest leading-none mb-1">Total Itens</p>
                 <p className="text-xl font-black text-zinc-900 tabular-nums">{products.length}</p>
               </div>
             </div>
@@ -174,7 +183,7 @@ export const InventoryTab: React.FC = () => {
                  <TrendingUp className="w-6 h-6" />
               </div>
               <div>
-                <p className="text-[10px] font-black text-zinc-400 uppercase tracking-widest leading-none mb-1">Valor Total</p>
+                <p className="text-xs font-black text-zinc-600 uppercase tracking-widest leading-none mb-1">Valor Total</p>
                 <p className="text-xl font-black text-zinc-900 tabular-nums">{formatCurrency(totalValue)}</p>
               </div>
             </div>
@@ -183,8 +192,8 @@ export const InventoryTab: React.FC = () => {
                  <AlertTriangle className="w-6 h-6" />
               </div>
               <div>
-                <p className="text-[10px] font-black text-zinc-400 uppercase tracking-widest leading-none mb-1">Estoque Baixo</p>
-                <p className="text-xl font-black text-zinc-900 tabular-nums">{lowStock} <span className="text-xs font-bold text-zinc-400 ml-1">itens</span></p>
+                <p className="text-xs font-black text-zinc-600 uppercase tracking-widest leading-none mb-1">Estoque Baixo</p>
+                <p className="text-xl font-black text-zinc-900 tabular-nums">{lowStock} <span className="text-xs font-bold text-zinc-600 ml-1">itens</span></p>
               </div>
             </div>
             <div className="bg-lobo-dark text-white p-6 rounded-[2rem] shadow-xl flex items-center gap-4">
@@ -192,7 +201,7 @@ export const InventoryTab: React.FC = () => {
                  <ShoppingCart className="w-6 h-6" />
               </div>
               <div>
-                <p className="text-[10px] font-black text-white/40 uppercase tracking-widest leading-none mb-1">Vendas Loja</p>
+                <p className="text-xs font-black text-white/75 uppercase tracking-widest leading-none mb-1">Vendas Loja</p>
                 <p className="text-xl font-black tabular-nums">R$ 0,00</p>
               </div>
             </div>
@@ -200,7 +209,7 @@ export const InventoryTab: React.FC = () => {
 
           {/* Filters */}
           <div className="relative w-full md:w-96">
-            <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-300" />
+            <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
             <input 
               className="w-full bg-white border border-zinc-200 rounded-2xl pl-12 pr-4 py-3.5 text-sm font-bold focus:ring-2 focus:ring-lobo-primary transition-all shadow-sm"
               placeholder="Buscar por nome do produto..."
@@ -251,26 +260,31 @@ export const InventoryTab: React.FC = () => {
 
                     <div className="flex items-center justify-between pt-4 border-t border-zinc-100">
                        <div className="space-y-1">
-                          <p className="text-[9px] font-bold text-zinc-400 uppercase tracking-widest">Sócio</p>
+                          <p className="text-xs font-bold text-zinc-600 uppercase tracking-widest">Sócio</p>
                           <p className="text-base font-black text-emerald-600 tracking-tight">{formatCurrency(p.priceMember)}</p>
                        </div>
                        <div className="text-right space-y-1">
-                          <p className="text-[9px] font-bold text-zinc-400 uppercase tracking-widest">Padrão</p>
+                          <p className="text-xs font-bold text-zinc-600 uppercase tracking-widest">Padrão</p>
                           <p className="text-base font-black text-zinc-900 tracking-tight">{formatCurrency(p.priceNonMember)}</p>
                        </div>
                     </div>
 
                     <div className="flex gap-2 pt-2">
                       <button 
+                        type="button"
                         onClick={() => handleEdit(p)}
-                        className="flex-1 flex items-center justify-center gap-2 bg-zinc-100 text-zinc-600 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-zinc-900 hover:text-white transition-all"
+                        aria-label={`Editar produto ${p.name}`}
+                        className="flex-1 min-h-[44px] flex items-center justify-center gap-2 bg-zinc-100 text-zinc-700 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-zinc-900 hover:text-white active:scale-95 transition-all"
                       >
-                        <Edit3 className="w-3 h-3" />
+                        <Edit3 className="w-4 h-4" />
                         Editar
                       </button>
                       <button 
-                        onClick={() => handleDelete(p.id)}
-                        className="w-11 h-11 md:w-10 md:h-10 flex items-center justify-center rounded-xl bg-red-50 text-red-500 hover:bg-red-500 hover:text-white transition-all"
+                        type="button"
+                        onClick={() => setProductToDelete(p)}
+                        aria-label={`Excluir produto ${p.name}`}
+                        title="Excluir produto"
+                        className="w-11 h-11 flex items-center justify-center rounded-xl bg-red-50 text-red-600 hover:bg-red-600 hover:text-white active:scale-95 transition-all shrink-0"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -411,6 +425,15 @@ export const InventoryTab: React.FC = () => {
           </form>
         </motion.div>
       )}
+
+      <ConfirmDeleteModal
+        isOpen={!!productToDelete}
+        title="Excluir Produto"
+        itemName={productToDelete?.name || ''}
+        isLoading={isDeleting}
+        onCancel={() => !isDeleting && setProductToDelete(null)}
+        onConfirm={confirmDelete}
+      />
     </div>
   );
 };

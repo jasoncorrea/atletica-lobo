@@ -1139,10 +1139,10 @@ export const DriveTab: React.FC<DriveTabProps> = ({
                             });
                           }}
                           className={cn(
-                            'p-2 rounded-xl transition-all active:scale-90',
+                            'w-11 h-11 flex items-center justify-center rounded-xl transition-all active:scale-90',
                             file.starred
                               ? 'text-lobo-secondary bg-amber-50'
-                              : 'text-zinc-300 hover:text-zinc-500 hover:bg-zinc-100'
+                              : 'text-zinc-500 hover:text-zinc-700 hover:bg-zinc-100'
                           )}
                           title={file.starred ? 'Remover dos favoritos' : 'Favoritar'}
                         >
@@ -1168,7 +1168,7 @@ export const DriveTab: React.FC<DriveTabProps> = ({
                         >
                           {file.name}
                         </p>
-                        <div className="flex items-center gap-2 mt-1 text-[10px] font-bold text-zinc-400 uppercase tracking-wider">
+                        <div className="flex items-center gap-2 mt-1 text-xs font-bold text-zinc-600 uppercase tracking-wider">
                           <span>{visual.label}</span>
                           <span>•</span>
                           <span>{folder ? 'Pasta' : formatBytes(file.size)}</span>
@@ -1177,29 +1177,29 @@ export const DriveTab: React.FC<DriveTabProps> = ({
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-zinc-100">
-                      <span className="text-[10px] font-bold text-zinc-400">
+                      <span className="text-xs font-bold text-zinc-600">
                         {file.modifiedTime
                           ? format(new Date(file.modifiedTime), 'dd/MM/yyyy', { locale: ptBR })
                           : '—'}
                       </span>
-                      <div className="flex flex-wrap items-center gap-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         {viewMode === 'trash' ? (
                           <>
                             <button
                               type="button"
                               onClick={() => setConfirmAction({ type: 'restore', file })}
-                              className="w-11 h-11 md:w-auto md:h-auto flex items-center justify-center p-2 rounded-xl bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white active:scale-90 transition-all"
+                              className="w-11 h-11 flex items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white active:scale-90 transition-all"
                               title="Restaurar"
                             >
-                              <RotateCcw className="w-4 h-4 md:w-3.5 md:h-3.5" />
+                              <RotateCcw className="w-4 h-4" />
                             </button>
                             <button
                               type="button"
                               onClick={() => setConfirmAction({ type: 'delete_permanent', file })}
-                              className="w-11 h-11 md:w-auto md:h-auto flex items-center justify-center p-2 rounded-xl bg-red-50 text-red-600 hover:bg-red-600 hover:text-white active:scale-90 transition-all"
+                              className="w-11 h-11 flex items-center justify-center rounded-xl bg-red-50 text-red-600 hover:bg-red-600 hover:text-white active:scale-90 transition-all"
                               title="Excluir permanentemente"
                             >
-                              <Trash2 className="w-4 h-4 md:w-3.5 md:h-3.5" />
+                              <Trash2 className="w-4 h-4" />
                             </button>
                           </>
                         ) : (
@@ -1209,10 +1209,10 @@ export const DriveTab: React.FC<DriveTabProps> = ({
                                 type="button"
                                 onClick={() => handleDownload(file)}
                                 disabled={downloadingId === file.id}
-                                className="w-11 h-11 md:w-auto md:h-auto flex items-center justify-center p-2 rounded-xl bg-zinc-100 text-zinc-600 hover:bg-lobo-primary hover:text-white active:scale-90 transition-all"
+                                className="w-11 h-11 flex items-center justify-center rounded-xl bg-zinc-100 text-zinc-700 hover:bg-lobo-primary hover:text-white active:scale-90 transition-all"
                                 title="Baixar"
                               >
-                                <Download className="w-4 h-4 md:w-3.5 md:h-3.5" />
+                                <Download className="w-4 h-4" />
                               </button>
                             )}
                             {file.webViewLink && (
@@ -1220,10 +1220,10 @@ export const DriveTab: React.FC<DriveTabProps> = ({
                                 href={file.webViewLink}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="w-11 h-11 md:w-auto md:h-auto flex items-center justify-center p-2 rounded-xl bg-zinc-100 text-zinc-600 hover:bg-lobo-dark hover:text-lobo-secondary active:scale-90 transition-all"
+                                className="w-11 h-11 flex items-center justify-center rounded-xl bg-zinc-100 text-zinc-700 hover:bg-lobo-dark hover:text-lobo-secondary active:scale-90 transition-all"
                                 title="Abrir no Google Drive"
                               >
-                                <ExternalLink className="w-4 h-4 md:w-3.5 md:h-3.5" />
+                                <ExternalLink className="w-4 h-4" />
                               </a>
                             )}
                             <button
@@ -1232,18 +1232,20 @@ export const DriveTab: React.FC<DriveTabProps> = ({
                                 setRenameTarget(file);
                                 setRenameValue(file.name);
                               }}
-                              className="w-11 h-11 md:w-auto md:h-auto flex items-center justify-center p-2 rounded-xl bg-zinc-100 text-zinc-600 hover:bg-blue-600 hover:text-white active:scale-90 transition-all"
+                              aria-label={`Renomear ${file.name}`}
+                              className="w-11 h-11 flex items-center justify-center rounded-xl bg-zinc-100 text-zinc-700 hover:bg-blue-600 hover:text-white active:scale-90 transition-all"
                               title="Renomear"
                             >
-                              <Edit3 className="w-4 h-4 md:w-3.5 md:h-3.5" />
+                              <Edit3 className="w-4 h-4" />
                             </button>
                             <button
                               type="button"
                               onClick={() => setConfirmAction({ type: 'trash', file })}
-                              className="w-11 h-11 md:w-auto md:h-auto flex items-center justify-center p-2 rounded-xl bg-zinc-100 text-zinc-500 hover:bg-red-500 hover:text-white active:scale-90 transition-all"
+                              aria-label={`Mover ${file.name} para a lixeira`}
+                              className="w-11 h-11 flex items-center justify-center rounded-xl bg-red-50 text-red-600 hover:bg-red-600 hover:text-white active:scale-90 transition-all"
                               title="Mover para a lixeira"
                             >
-                              <Trash2 className="w-4 h-4 md:w-3.5 md:h-3.5" />
+                              <Trash2 className="w-4 h-4" />
                             </button>
                           </>
                         )}
@@ -1328,7 +1330,7 @@ export const DriveTab: React.FC<DriveTabProps> = ({
                           <button
                             type="button"
                             onClick={() => setConfirmAction({ type: 'restore', file })}
-                            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white text-[10px] font-black uppercase tracking-wider active:scale-95 transition-all"
+                            className="min-h-[44px] flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white text-xs font-black uppercase tracking-wider active:scale-95 transition-all"
                           >
                             <RotateCcw className="w-3.5 h-3.5" />
                             <span>Restaurar</span>
@@ -1336,7 +1338,7 @@ export const DriveTab: React.FC<DriveTabProps> = ({
                           <button
                             type="button"
                             onClick={() => setConfirmAction({ type: 'delete_permanent', file })}
-                            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-red-50 text-red-600 hover:bg-red-600 hover:text-white text-[10px] font-black uppercase tracking-wider active:scale-95 transition-all"
+                            className="min-h-[44px] flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-50 text-red-600 hover:bg-red-600 hover:text-white text-xs font-black uppercase tracking-wider active:scale-95 transition-all"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                             <span>Excluir</span>
@@ -1354,10 +1356,10 @@ export const DriveTab: React.FC<DriveTabProps> = ({
                               })
                             }
                             className={cn(
-                              'w-11 h-11 md:w-auto md:h-auto flex items-center justify-center p-2.5 rounded-xl transition-all active:scale-90',
+                              'w-11 h-11 flex items-center justify-center rounded-xl transition-all active:scale-90',
                               file.starred
                                 ? 'bg-amber-50 text-lobo-secondary'
-                                : 'bg-zinc-100 text-zinc-400 hover:text-lobo-secondary'
+                                : 'bg-zinc-100 text-zinc-600 hover:text-lobo-secondary'
                             )}
                             title={file.starred ? 'Remover dos favoritos' : 'Favoritar'}
                           >
@@ -1368,7 +1370,7 @@ export const DriveTab: React.FC<DriveTabProps> = ({
                               type="button"
                               onClick={() => handleDownload(file)}
                               disabled={downloadingId === file.id}
-                              className="w-11 h-11 md:w-auto md:h-auto flex items-center justify-center p-2.5 rounded-xl bg-zinc-100 text-zinc-600 hover:bg-lobo-primary hover:text-white active:scale-90 transition-all disabled:opacity-50"
+                              className="w-11 h-11 flex items-center justify-center rounded-xl bg-zinc-100 text-zinc-700 hover:bg-lobo-primary hover:text-white active:scale-90 transition-all disabled:opacity-50"
                               title="Baixar arquivo"
                             >
                               <Download
@@ -1384,7 +1386,7 @@ export const DriveTab: React.FC<DriveTabProps> = ({
                               href={file.webViewLink}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="w-11 h-11 md:w-auto md:h-auto flex items-center justify-center p-2.5 rounded-xl bg-zinc-100 text-zinc-600 hover:bg-lobo-dark hover:text-lobo-secondary active:scale-90 transition-all"
+                              className="w-11 h-11 flex items-center justify-center rounded-xl bg-zinc-100 text-zinc-700 hover:bg-lobo-dark hover:text-lobo-secondary active:scale-90 transition-all"
                               title="Abrir no Google Drive"
                             >
                               <ExternalLink className="w-4 h-4" />
@@ -1396,7 +1398,8 @@ export const DriveTab: React.FC<DriveTabProps> = ({
                               setRenameTarget(file);
                               setRenameValue(file.name);
                             }}
-                            className="w-11 h-11 md:w-auto md:h-auto flex items-center justify-center p-2.5 rounded-xl bg-zinc-100 text-zinc-600 hover:bg-blue-600 hover:text-white active:scale-90 transition-all"
+                            aria-label={`Renomear ${file.name}`}
+                            className="w-11 h-11 flex items-center justify-center rounded-xl bg-zinc-100 text-zinc-700 hover:bg-blue-600 hover:text-white active:scale-90 transition-all"
                             title="Renomear"
                           >
                             <Edit3 className="w-4 h-4" />
@@ -1404,7 +1407,8 @@ export const DriveTab: React.FC<DriveTabProps> = ({
                           <button
                             type="button"
                             onClick={() => setConfirmAction({ type: 'trash', file })}
-                            className="w-11 h-11 md:w-auto md:h-auto flex items-center justify-center p-2.5 rounded-xl bg-zinc-100 text-zinc-500 hover:bg-red-500 hover:text-white active:scale-90 transition-all"
+                            aria-label={`Mover ${file.name} para a lixeira`}
+                            className="w-11 h-11 flex items-center justify-center rounded-xl bg-red-50 text-red-600 hover:bg-red-600 hover:text-white active:scale-90 transition-all"
                             title="Mover para a lixeira"
                           >
                             <Trash2 className="w-4 h-4" />

@@ -4,11 +4,14 @@ import { Competition, Modality } from '../../../types';
 import { motion, AnimatePresence } from 'motion/react';
 import { Plus, Target, Trash2, Layers, Search, Ghost, User, UserCheck, Users } from 'lucide-react';
 import { cn } from '../../../lib/utils';
+import { ConfirmDeleteModal } from '../../../components/ConfirmDeleteModal';
 
 export const ModalitiesTab: React.FC<{ comp: Competition }> = ({ comp }) => {
   const [list, setList] = useState<Modality[]>([]);
   const [name, setName] = useState('');
   const [gender, setGender] = useState('M');
+  const [modToDelete, setModToDelete] = useState<Modality | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const load = () => setList(getDb().modalities.filter(m => m.competitionId === comp.id));
   useEffect(() => { 
@@ -30,9 +33,15 @@ export const ModalitiesTab: React.FC<{ comp: Competition }> = ({ comp }) => {
     setName('');
   };
 
-  const remove = async (id: string) => {
-    // Removed confirm as it can be unreliable in iframes
-    await deleteItem('modalities', id);
+  const confirmRemove = async () => {
+    if (!modToDelete) return;
+    setIsDeleting(true);
+    try {
+      await deleteItem('modalities', modToDelete.id);
+      setModToDelete(null);
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   const getGenderMeta = (g: string) => {
@@ -62,7 +71,7 @@ export const ModalitiesTab: React.FC<{ comp: Competition }> = ({ comp }) => {
 
           <div className="space-y-4">
             <div>
-              <label className="block text-[10px] font-black uppercase tracking-widest text-zinc-400 mb-1.5 ml-1">Modalidade</label>
+              <label className="block text-xs font-black uppercase tracking-widest text-zinc-600 mb-1.5 ml-1">Modalidade</label>
               <input 
                 className="w-full bg-zinc-50 text-zinc-900 border border-zinc-200 rounded-xl px-4 py-3 text-sm font-bold focus:ring-2 focus:ring-lobo-primary focus:outline-none transition-all" 
                 value={name} 
@@ -72,7 +81,7 @@ export const ModalitiesTab: React.FC<{ comp: Competition }> = ({ comp }) => {
             </div>
 
             <div>
-              <label className="block text-[10px] font-black uppercase tracking-widest text-zinc-400 mb-1.5 ml-1">Categoria / Gênero</label>
+              <label className="block text-xs font-black uppercase tracking-widest text-zinc-600 mb-1.5 ml-1">Categoria / Gênero</label>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 {['M', 'F', 'Misto'].map(g => {
                   const meta = getGenderMeta(g);
@@ -80,17 +89,18 @@ export const ModalitiesTab: React.FC<{ comp: Competition }> = ({ comp }) => {
                   const Icon = meta.icon;
                   return (
                     <button
+                      type="button"
                       key={g}
                       onClick={() => setGender(g)}
                       className={cn(
-                        "flex flex-col items-center justify-center p-3 rounded-xl border transition-all",
+                        "flex flex-col items-center justify-center p-3 min-h-[44px] rounded-xl border transition-all",
                         isActive 
                           ? cn("bg-white border-zinc-900 ring-1 ring-zinc-900 shadow-md", meta.color)
-                          : "bg-zinc-50 border-zinc-100 text-zinc-400 hover:bg-zinc-100"
+                          : "bg-zinc-50 border-zinc-200 text-zinc-600 hover:bg-zinc-100"
                       )}
                     >
                       <Icon className="w-5 h-5 mb-1" />
-                      <span className="text-[10px] font-black uppercase tracking-tight">{meta.label}</span>
+                      <span className="text-xs font-black uppercase tracking-tight">{meta.label}</span>
                     </button>
                   );
                 })}
@@ -118,8 +128,8 @@ export const ModalitiesTab: React.FC<{ comp: Competition }> = ({ comp }) => {
       {/* List Area */}
       <div className="xl:col-span-8">
         <div className="flex items-center justify-between mb-4 px-1">
-          <h3 className="text-[10px] font-black text-zinc-400 uppercase tracking-widest">Modalidades em {comp.name}</h3>
-          <span className="text-[10px] font-bold text-zinc-400 bg-zinc-100 px-2 py-0.5 rounded-full">{list.length} unidades</span>
+          <h3 className="text-xs font-black text-zinc-600 uppercase tracking-widest">Modalidades em {comp.name}</h3>
+          <span className="text-xs font-bold text-zinc-600 bg-zinc-100 px-2.5 py-0.5 rounded-full">{list.length} unidades</span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -133,23 +143,26 @@ export const ModalitiesTab: React.FC<{ comp: Competition }> = ({ comp }) => {
                   initial={{ opacity: 0, x: -10 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: idx * 0.05 }}
-                  className="group bg-white border border-zinc-100 rounded-2xl p-4 flex justify-between items-center hover:border-zinc-300 hover:shadow-md transition-all duration-300"
+                  className="group bg-white border border-zinc-100 rounded-2xl p-4 flex justify-between items-center gap-3 hover:border-zinc-300 hover:shadow-md transition-all duration-300"
                 >
-                  <div className="flex items-center space-x-3">
-                    <div className={cn("p-2.5 rounded-xl border", meta.bg, meta.border, meta.color)}>
+                  <div className="flex items-center space-x-3 min-w-0">
+                    <div className={cn("p-2.5 rounded-xl border shrink-0", meta.bg, meta.border, meta.color)}>
                       <Icon className="w-5 h-5" />
                     </div>
-                    <div>
-                      <h4 className="font-black text-zinc-900 tracking-tight">{m.name}</h4>
-                      <p className={cn("text-[10px] font-bold uppercase tracking-widest", meta.color)}>
+                    <div className="min-w-0">
+                      <h4 className="font-black text-zinc-900 tracking-tight truncate">{m.name}</h4>
+                      <p className={cn("text-xs font-bold uppercase tracking-wider", meta.color)}>
                         {meta.label}
                       </p>
                     </div>
                   </div>
 
                   <button 
-                    onClick={() => remove(m.id)}
-                    className="opacity-100 lg:opacity-0 lg:group-hover:opacity-100 w-11 h-11 md:w-auto md:h-auto flex items-center justify-center p-2.5 bg-red-50 text-red-500 hover:bg-red-500 hover:text-white rounded-xl transition-all shrink-0"
+                    type="button"
+                    onClick={() => setModToDelete(m)}
+                    aria-label={`Excluir modalidade ${m.name} (${meta.label})`}
+                    title="Excluir modalidade"
+                    className="w-11 h-11 flex items-center justify-center bg-red-50 text-red-600 hover:bg-red-600 hover:text-white rounded-xl transition-all active:scale-95 shrink-0"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -160,12 +173,21 @@ export const ModalitiesTab: React.FC<{ comp: Competition }> = ({ comp }) => {
         </div>
 
         {list.length === 0 && (
-          <div className="flex flex-col items-center justify-center py-20 bg-zinc-50 border border-dashed border-zinc-200 rounded-3xl text-zinc-400">
-            <Ghost className="w-12 h-12 mb-4 opacity-20" />
-            <p className="text-sm font-bold uppercase tracking-widest opacity-50">Sem modalidades vinculadas</p>
+          <div className="flex flex-col items-center justify-center py-20 bg-zinc-50 border border-dashed border-zinc-200 rounded-3xl text-zinc-500">
+            <Ghost className="w-12 h-12 mb-4 text-zinc-400" />
+            <p className="text-sm font-bold uppercase tracking-widest text-zinc-600">Sem modalidades vinculadas</p>
           </div>
         )}
       </div>
+
+      <ConfirmDeleteModal
+        isOpen={!!modToDelete}
+        title="Excluir Modalidade"
+        itemName={modToDelete ? `${modToDelete.name} (${getGenderMeta(modToDelete.gender).label})` : ''}
+        isLoading={isDeleting}
+        onCancel={() => !isDeleting && setModToDelete(null)}
+        onConfirm={confirmRemove}
+      />
     </div>
   );
 };

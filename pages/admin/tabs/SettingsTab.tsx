@@ -43,7 +43,7 @@ export const SettingsTab: React.FC = () => {
             </div>
             <div>
               <h3 className="text-xl font-black text-zinc-900 tracking-tight">Identidade Visual</h3>
-              <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest leading-none mt-1">Personalize o visual do sistema</p>
+              <p className="text-xs font-bold text-zinc-600 uppercase tracking-widest leading-none mt-1">Personalize o visual do sistema</p>
             </div>
           </header>
 
@@ -51,17 +51,17 @@ export const SettingsTab: React.FC = () => {
             {/* Logo Section */}
             <div className="flex flex-col md:flex-row gap-8 items-start">
               <div className="flex-1 space-y-4">
-                <div className="flex items-center space-x-2 text-zinc-500">
+                <div className="flex items-center space-x-2 text-zinc-700">
                   <ImageIcon className="w-4 h-4" />
-                  <span className="text-[10px] font-black uppercase tracking-widest">Logo da Instituição</span>
+                  <span className="text-xs font-black uppercase tracking-widest">Logo da Instituição</span>
                 </div>
-                <p className="text-xs text-zinc-400 leading-relaxed font-medium">
+                <p className="text-xs text-zinc-600 leading-relaxed font-medium">
                   Esta logo aparecerá no cabeçalho de todas as páginas públicas e administrativas. 
                   Recomendamos imagens em formato PNG com fundo transparente.
                 </p>
-                <label className="inline-flex items-center px-6 py-3 bg-zinc-50 hover:bg-zinc-100 border border-zinc-200 rounded-xl cursor-pointer transition-all group">
-                  <Upload className="w-4 h-4 mr-2 text-zinc-400 group-hover:text-zinc-600" />
-                  <span className="text-xs font-bold text-zinc-600">Escolher Arquivo</span>
+                <label className="inline-flex items-center min-h-[44px] px-6 py-3 bg-zinc-50 hover:bg-zinc-100 border border-zinc-200 rounded-xl cursor-pointer transition-all group">
+                  <Upload className="w-4 h-4 mr-2 text-zinc-600 group-hover:text-zinc-900" />
+                  <span className="text-xs font-bold text-zinc-700">Escolher Arquivo</span>
                   <input type="file" className="hidden" onChange={e => e.target.files?.[0] && upload(e.target.files[0])} />
                 </label>
               </div>
@@ -82,14 +82,14 @@ export const SettingsTab: React.FC = () => {
 
             {/* Colors Section */}
             <div className="pt-8 border-t border-zinc-100">
-              <div className="flex items-center space-x-2 text-zinc-500 mb-6">
+              <div className="flex items-center space-x-2 text-zinc-700 mb-6">
                 <Palette className="w-4 h-4" />
-                <span className="text-[10px] font-black uppercase tracking-widest">Paleta de Cores</span>
+                <span className="text-xs font-black uppercase tracking-widest">Paleta de Cores</span>
               </div>
               
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div className="group p-4 bg-zinc-50 rounded-2xl border border-zinc-100 hover:border-zinc-200 transition-colors">
-                  <label className="block text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-3">Cor Primária</label>
+                  <label className="block text-xs font-black text-zinc-600 uppercase tracking-widest mb-3">Cor Primária</label>
                   <div className="flex items-center space-x-4">
                     <div className="relative w-14 h-14 rounded-xl shadow-lg group-hover:scale-105 transition-transform overflow-hidden cursor-pointer">
                       <input 
@@ -101,13 +101,13 @@ export const SettingsTab: React.FC = () => {
                     </div>
                     <div>
                       <span className="text-sm font-black text-zinc-900 block font-mono">{cfg.primaryColor.toUpperCase()}</span>
-                      <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-tight">Main accent color</p>
+                      <p className="text-xs font-bold text-zinc-600 uppercase tracking-tight">Cor de destaque principal</p>
                     </div>
                   </div>
                 </div>
 
                 <div className="group p-4 bg-zinc-50 rounded-2xl border border-zinc-100 hover:border-zinc-200 transition-colors">
-                  <label className="block text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-3">Cor Secundária</label>
+                  <label className="block text-xs font-black text-zinc-600 uppercase tracking-widest mb-3">Cor Secundária</label>
                   <div className="flex items-center space-x-4">
                     <div className="relative w-14 h-14 rounded-xl shadow-lg group-hover:scale-105 transition-transform overflow-hidden cursor-pointer">
                       <input 
@@ -119,7 +119,7 @@ export const SettingsTab: React.FC = () => {
                     </div>
                     <div>
                       <span className="text-sm font-black text-zinc-900 block font-mono">{cfg.secondaryColor.toUpperCase()}</span>
-                      <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-tight">Secondary accents</p>
+                      <p className="text-xs font-bold text-zinc-600 uppercase tracking-tight">Destaques secundários</p>
                     </div>
                   </div>
                 </div>
@@ -160,32 +160,32 @@ export const SettingsTab: React.FC = () => {
             <Sliders className="w-32 h-32 text-white" />
           </div>
           
-          <h4 className="text-[10px] font-black p-1 text-zinc-500 uppercase tracking-[0.3em] mb-4 relative z-10 border-b border-zinc-800">Preview ao Vivo</h4>
-          <p className="text-xs text-zinc-400 leading-relaxed font-medium mb-8 relative z-10">
+          <h4 className="text-xs font-black p-1 text-lobo-secondary uppercase tracking-[0.2em] mb-4 relative z-10 border-b border-white/15">Preview ao Vivo</h4>
+          <p className="text-xs text-white/80 leading-relaxed font-medium mb-8 relative z-10">
             As alterações de cores são aplicadas via variáveis CSS globais, afetando botões, ícones e estados de destaque em todo o sistema.
           </p>
 
           <div className="space-y-4 relative z-10">
-            <div className="flex items-center space-x-3 p-3 bg-zinc-800/50 rounded-xl border border-zinc-700/50">
+            <div className="flex items-center space-x-3 p-3 bg-white/5 rounded-xl border border-white/15">
               <div className="w-10 h-10 rounded-lg shrink-0" style={{ backgroundColor: cfg.primaryColor }} />
               <div className="flex flex-col">
-                <span className="text-[10px] font-black text-white uppercase tracking-widest">Botões Ativos</span>
-                <span className="text-[8px] font-bold text-zinc-500 uppercase tracking-tighter">Hex: {cfg.primaryColor}</span>
+                <span className="text-xs font-black text-white uppercase tracking-widest">Botões Ativos</span>
+                <span className="text-xs font-bold text-white/75 uppercase tracking-tight">Hex: {cfg.primaryColor}</span>
               </div>
             </div>
-            <div className="flex items-center space-x-3 p-3 bg-zinc-800/50 rounded-xl border border-zinc-700/50">
+            <div className="flex items-center space-x-3 p-3 bg-white/5 rounded-xl border border-white/15">
               <div className="w-10 h-10 rounded-lg shrink-0" style={{ backgroundColor: cfg.secondaryColor }} />
               <div className="flex flex-col">
-                <span className="text-[10px] font-black text-white uppercase tracking-widest">Destaques Secundários</span>
-                <span className="text-[8px] font-bold text-zinc-500 uppercase tracking-tighter">Hex: {cfg.secondaryColor}</span>
+                <span className="text-xs font-black text-white uppercase tracking-widest">Destaques Secundários</span>
+                <span className="text-xs font-bold text-white/75 uppercase tracking-tight">Hex: {cfg.secondaryColor}</span>
               </div>
             </div>
           </div>
         </section>
 
-        <div className="p-6 bg-zinc-50 rounded-2xl border border-zinc-100">
-          <h5 className="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-3">Dica de Design</h5>
-          <p className="text-[10px] text-zinc-500 font-medium leading-relaxed">
+        <div className="p-6 bg-zinc-50 rounded-2xl border border-zinc-200">
+          <h5 className="text-xs font-black text-zinc-700 uppercase tracking-widest mb-3">Dica de Design</h5>
+          <p className="text-xs text-zinc-600 font-medium leading-relaxed">
             Prefira cores com bom contraste em relação ao fundo branco para garantir a legibilidade do sistema em todas as telas.
           </p>
         </div>

@@ -615,17 +615,19 @@ export const DashboardTab: React.FC<Props> = ({ activeComp }) => {
                         type="button"
                         onClick={() => openEditTaskModal(task)}
                         aria-label={`Editar tarefa ${task.title}`}
-                        className="w-11 h-11 md:w-auto md:h-auto flex items-center justify-center p-2 rounded-xl bg-white border border-zinc-200 text-zinc-500 hover:text-lobo-primary hover:border-lobo-primary/40 active:scale-95 transition-all"
+                        title="Editar tarefa"
+                        className="w-11 h-11 flex items-center justify-center rounded-xl bg-white border border-zinc-200 text-zinc-700 hover:text-lobo-primary hover:border-lobo-primary/40 active:scale-95 transition-all"
                       >
-                        <Pencil className="w-4 h-4 md:w-3.5 md:h-3.5" />
+                        <Pencil className="w-4 h-4" />
                       </button>
                       <button
                         type="button"
                         onClick={() => setTaskToDelete(task)}
                         aria-label={`Apagar tarefa ${task.title}`}
-                        className="w-11 h-11 md:w-auto md:h-auto flex items-center justify-center p-2 rounded-xl bg-white border border-zinc-200 text-zinc-500 hover:text-red-600 hover:border-red-200 hover:bg-red-50 active:scale-95 transition-all"
+                        title="Apagar tarefa"
+                        className="w-11 h-11 flex items-center justify-center rounded-xl bg-red-50 border border-red-100 text-red-600 hover:text-white hover:bg-red-600 hover:border-red-600 active:scale-95 transition-all"
                       >
-                        <Trash2 className="w-4 h-4 md:w-3.5 md:h-3.5" />
+                        <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
                   </div>
@@ -642,7 +644,7 @@ export const DashboardTab: React.FC<Props> = ({ activeComp }) => {
               <CalendarClock className="w-6 h-6" />
             </div>
             <div>
-              <p className="text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em] leading-none">Agenda</p>
+              <p className="text-xs font-black text-zinc-600 uppercase tracking-[0.2em] leading-none">Agenda</p>
               <h3 className="text-lg font-black text-lobo-dark tracking-tight uppercase leading-none mt-1.5">
                 Próximos Eventos
               </h3>
@@ -651,11 +653,11 @@ export const DashboardTab: React.FC<Props> = ({ activeComp }) => {
 
           {upcomingEvents.length === 0 ? (
             <div className="py-10 px-5 rounded-3xl bg-zinc-50 border border-dashed border-zinc-200 text-center space-y-2.5">
-              <div className="w-11 h-11 rounded-2xl bg-white border border-zinc-100 text-zinc-400 flex items-center justify-center mx-auto shadow-sm">
+              <div className="w-11 h-11 rounded-2xl bg-white border border-zinc-100 text-zinc-500 flex items-center justify-center mx-auto shadow-sm">
                 <Calendar className="w-5 h-5" />
               </div>
               <p className="text-xs font-black text-zinc-700 uppercase tracking-wider">Sem eventos próximos</p>
-              <p className="text-xs font-medium text-zinc-400">
+              <p className="text-xs font-medium text-zinc-600">
                 Os próximos compromissos cadastrados no Planejador aparecerão aqui.
               </p>
             </div>
@@ -710,7 +712,7 @@ export const DashboardTab: React.FC<Props> = ({ activeComp }) => {
               <Cake className="w-6 h-6" />
             </div>
             <div>
-              <p className="text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em] leading-none">Próximos 7 dias</p>
+              <p className="text-xs font-black text-zinc-600 uppercase tracking-[0.2em] leading-none">Próximos 7 dias</p>
               <h3 className="text-lg font-black text-lobo-dark tracking-tight uppercase leading-none mt-1.5">
                 Aniversários
               </h3>
@@ -719,11 +721,11 @@ export const DashboardTab: React.FC<Props> = ({ activeComp }) => {
 
           {weeklyBirthdays.length === 0 ? (
             <div className="py-10 px-5 rounded-3xl bg-zinc-50 border border-dashed border-zinc-200 text-center space-y-2.5">
-              <div className="w-11 h-11 rounded-2xl bg-white border border-zinc-100 text-zinc-400 flex items-center justify-center mx-auto shadow-sm">
+              <div className="w-11 h-11 rounded-2xl bg-white border border-zinc-100 text-zinc-500 flex items-center justify-center mx-auto shadow-sm">
                 <PartyPopper className="w-5 h-5" />
               </div>
               <p className="text-xs font-black text-zinc-700 uppercase tracking-wider">Nenhum esta semana</p>
-              <p className="text-xs font-medium text-zinc-400">
+              <p className="text-xs font-medium text-zinc-600">
                 Não há aniversariantes cadastrados para os próximos 7 dias.
               </p>
             </div>
@@ -826,7 +828,7 @@ export const DashboardTab: React.FC<Props> = ({ activeComp }) => {
                 {stat.trend}
               </div>
             </div>
-            <p className="text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em] mb-1.5">{stat.label}</p>
+            <p className="text-xs font-black text-zinc-600 uppercase tracking-[0.2em] mb-1.5">{stat.label}</p>
             <h4 className="text-2xl font-black text-zinc-900 tracking-tight tabular-nums">{stat.value}</h4>
           </motion.div>
         ))}
@@ -839,11 +841,11 @@ export const DashboardTab: React.FC<Props> = ({ activeComp }) => {
             <h3 className="text-xl font-black uppercase tracking-tight mb-8">Saúde Social</h3>
             <div className="space-y-6">
               <div>
-                <div className="flex justify-between text-[10px] font-black uppercase tracking-[0.2em] text-white/40 mb-3">
+                <div className="flex justify-between text-xs font-black uppercase tracking-[0.2em] text-white/80 mb-3">
                   <span>Aderência do Plano</span>
                   <span className="text-lobo-secondary">{((activeSocios / (totalSocios || 1)) * 100).toFixed(0)}%</span>
                 </div>
-                <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden">
+                <div className="h-2 w-full bg-white/10 rounded-full overflow-hidden">
                   <motion.div
                     initial={{ width: 0 }}
                     animate={{ width: `${(activeSocios / (totalSocios || 1)) * 100}%` }}
@@ -853,12 +855,12 @@ export const DashboardTab: React.FC<Props> = ({ activeComp }) => {
               </div>
 
               <div className="grid grid-cols-2 gap-4 pt-4">
-                <div className="bg-white/5 p-5 rounded-3xl border border-white/5">
-                  <p className="text-[9px] font-black text-white/40 uppercase tracking-widest mb-1">Membros Ativos</p>
+                <div className="bg-white/5 p-5 rounded-3xl border border-white/10">
+                  <p className="text-xs font-black text-white/80 uppercase tracking-widest mb-1">Membros Ativos</p>
                   <p className="text-2xl font-black ">{activeSocios}</p>
                 </div>
-                <div className="bg-white/5 p-5 rounded-3xl border border-white/5">
-                  <p className="text-[9px] font-black text-white/40 uppercase tracking-widest mb-1">Total Base</p>
+                <div className="bg-white/5 p-5 rounded-3xl border border-white/10">
+                  <p className="text-xs font-black text-white/80 uppercase tracking-widest mb-1">Total Base</p>
                   <p className="text-2xl font-black ">{totalSocios}</p>
                 </div>
               </div>
@@ -877,22 +879,22 @@ export const DashboardTab: React.FC<Props> = ({ activeComp }) => {
               <div key={i} className="flex items-center gap-4 p-4 rounded-2xl bg-zinc-50 border border-zinc-100 group hover:border-lobo-primary transition-colors cursor-pointer">
                 <div className={cn(
                   "w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors",
-                  c.isActive ? "bg-lobo-primary text-white" : "bg-white text-zinc-300 group-hover:text-lobo-primary"
+                  c.isActive ? "bg-lobo-primary text-white" : "bg-white text-zinc-500 group-hover:text-lobo-primary"
                 )}>
                   <Trophy className="w-5 h-5" />
                 </div>
-                <div className="flex-grow">
-                  <p className="text-[10px] font-black text-zinc-900 uppercase tracking-tight truncate">{c.name}</p>
-                  <p className="text-[9px] font-bold text-zinc-400 uppercase tracking-widest">{c.year}</p>
+                <div className="flex-grow min-w-0">
+                  <p className="text-xs font-black text-zinc-900 uppercase tracking-tight truncate">{c.name}</p>
+                  <p className="text-xs font-bold text-zinc-600 uppercase tracking-widest">{c.year}</p>
                 </div>
-                <ArrowUpRight className="w-4 h-4 text-zinc-200" />
+                <ArrowUpRight className="w-4 h-4 text-zinc-400" />
               </div>
             ))}
             {db.competitions.length === 0 && (
-              <p className="text-center py-6 text-[10px] font-bold text-zinc-400 uppercase tracking-widest italic">Nenhuma competição</p>
+              <p className="text-center py-6 text-xs font-bold text-zinc-600 uppercase tracking-widest italic">Nenhuma competição</p>
             )}
           </div>
-          <button className="w-full mt-6 py-4 rounded-2xl bg-zinc-50 text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em] hover:bg-lobo-dark hover:text-white transition-all">Ver Calendário Completo</button>
+          <button className="w-full min-h-[44px] mt-6 py-4 rounded-2xl bg-zinc-100 text-xs font-black text-zinc-700 uppercase tracking-[0.2em] hover:bg-lobo-dark hover:text-white transition-all">Ver Calendário Completo</button>
         </div>
       </section>
 
@@ -900,36 +902,36 @@ export const DashboardTab: React.FC<Props> = ({ activeComp }) => {
       <section className="bg-lobo-dark rounded-[2rem] sm:rounded-[3rem] p-6 sm:p-10 text-white relative overflow-hidden">
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-12">
           <div className="space-y-6">
-            <div className="inline-flex items-center gap-3 px-4 py-2 bg-lobo-secondary/10 rounded-2xl text-lobo-secondary">
+            <div className="inline-flex items-center gap-3 px-4 py-2 bg-lobo-secondary/15 rounded-2xl text-lobo-secondary">
               <FileText className="w-5 h-5" />
-              <span className="text-[10px] font-black uppercase tracking-widest">Destaque da Home</span>
+              <span className="text-xs font-black uppercase tracking-widest">Destaque da Home</span>
             </div>
             <div className="space-y-4">
               <h3 className="text-3xl font-black tracking-tight">Comunicado Principal</h3>
-              <p className="text-sm text-zinc-400 font-medium leading-relaxed">
+              <p className="text-sm text-white/80 font-medium leading-relaxed">
                 Adicione um título, corpo de texto e uma mídia (foto ou vídeo) para aparecer em destaque na página inicial, logo abaixo do feed de eventos.
               </p>
             </div>
 
             <div className="space-y-4 pt-4 border-t border-white/10">
               <div className="space-y-2">
-                <label className="text-[10px] font-black uppercase tracking-widest text-zinc-500 ml-1">Título do Comunicado</label>
+                <label className="text-xs font-black uppercase tracking-widest text-white/80 ml-1">Título do Comunicado</label>
                 <input
                   type="text"
                   value={config.homeAnnouncementTitle || ''}
                   onChange={(e) => setConfig(prev => ({ ...prev, homeAnnouncementTitle: e.target.value }))}
                   placeholder="Ex: Novos Mantos Disponíveis!"
-                  className="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-4 text-sm font-bold focus:ring-2 focus:ring-lobo-primary focus:bg-white/10 outline-none transition-all"
+                  className="w-full bg-white/5 border border-white/15 rounded-2xl px-5 py-4 text-sm font-bold placeholder:text-white/50 focus:ring-2 focus:ring-lobo-primary focus:bg-white/10 outline-none transition-all"
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-[10px] font-black uppercase tracking-widest text-zinc-500 ml-1">Corpo do Texto</label>
+                <label className="text-xs font-black uppercase tracking-widest text-white/80 ml-1">Corpo do Texto</label>
                 <textarea
                   value={config.homeAnnouncementBody || ''}
                   onChange={(e) => setConfig(prev => ({ ...prev, homeAnnouncementBody: e.target.value }))}
                   placeholder="Descreva o anúncio em detalhes..."
                   rows={4}
-                  className="w-full bg-white/5 border border-white/10 rounded-2xl px-5 py-4 text-sm font-bold focus:ring-2 focus:ring-lobo-primary focus:bg-white/10 outline-none transition-all resize-none"
+                  className="w-full bg-white/5 border border-white/15 rounded-2xl px-5 py-4 text-sm font-bold placeholder:text-white/50 focus:ring-2 focus:ring-lobo-primary focus:bg-white/10 outline-none transition-all resize-none"
                 />
               </div>
             </div>
@@ -937,10 +939,10 @@ export const DashboardTab: React.FC<Props> = ({ activeComp }) => {
 
           <div className="space-y-6">
             <div className="space-y-2">
-              <label className="text-[10px] font-black uppercase tracking-widest text-zinc-500 ml-1">Mídia do Destaque</label>
+              <label className="text-xs font-black uppercase tracking-widest text-white/80 ml-1">Mídia do Destaque</label>
               <div className={cn(
                 "relative h-64 w-full rounded-[2.5rem] border-2 border-dashed flex flex-col items-center justify-center transition-all overflow-hidden",
-                config.homeAnnouncementMediaUrl ? "border-lobo-primary/30" : "border-white/10 hover:border-white/20"
+                config.homeAnnouncementMediaUrl ? "border-lobo-primary/30" : "border-white/20 hover:border-white/40"
               )}>
                 {config.homeAnnouncementMediaUrl ? (
                   <>
@@ -949,11 +951,13 @@ export const DashboardTab: React.FC<Props> = ({ activeComp }) => {
                     ) : (
                       <img src={config.homeAnnouncementMediaUrl} className="absolute inset-0 w-full h-full object-cover" />
                     )}
-                    <div className="absolute inset-0 bg-transparent lg:bg-black/40 flex items-start justify-end p-3 lg:items-center lg:justify-center opacity-100 lg:opacity-0 lg:hover:opacity-100 transition-opacity">
+                    <div className="absolute inset-0 bg-transparent flex items-start justify-end p-3">
                       <button
+                        type="button"
                         onClick={() => setConfig(prev => ({ ...prev, homeAnnouncementMediaUrl: null, homeAnnouncementMediaType: null }))}
                         aria-label="Remover mídia"
-                        className="w-11 h-11 flex items-center justify-center p-3 bg-red-500 rounded-full text-white shadow-xl hover:scale-110 transition-transform"
+                        title="Remover mídia"
+                        className="w-11 h-11 flex items-center justify-center bg-red-600 hover:bg-red-700 rounded-full text-white shadow-xl active:scale-95 transition-all"
                       >
                         <X className="w-5 h-5" />
                       </button>
@@ -961,11 +965,11 @@ export const DashboardTab: React.FC<Props> = ({ activeComp }) => {
                   </>
                 ) : (
                   <div className="text-center p-8">
-                    <div className="w-16 h-16 bg-white/5 rounded-3xl flex items-center justify-center mx-auto mb-4 text-zinc-500">
+                    <div className="w-16 h-16 bg-white/10 rounded-3xl flex items-center justify-center mx-auto mb-4 text-white/80">
                       <Upload className="w-8 h-8" />
                     </div>
-                    <p className="text-xs font-black uppercase tracking-widest text-zinc-500 mb-2">Selecione uma Mídia</p>
-                    <p className="text-[10px] font-bold text-zinc-600">JPG, PNG ou MP4</p>
+                    <p className="text-xs font-black uppercase tracking-widest text-white/85 mb-2">Selecione uma Mídia</p>
+                    <p className="text-xs font-bold text-white/65">JPG, PNG ou MP4</p>
                     <input
                       type="file"
                       onChange={handleFileChange}

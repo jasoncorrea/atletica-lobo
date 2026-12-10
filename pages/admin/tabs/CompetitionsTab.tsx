@@ -4,12 +4,15 @@ import { Competition } from '../../../types';
 import { motion, AnimatePresence } from 'motion/react';
 import { Plus, Trophy, Trash2, CheckCircle2, Calendar, Target, Flag, Sparkles, LayoutGrid, Clock } from 'lucide-react';
 import { cn } from '../../../lib/utils';
+import { ConfirmDeleteModal } from '../../../components/ConfirmDeleteModal';
 
 export const CompetitionsTab: React.FC<{ onUpdate: () => void }> = ({ onUpdate }) => {
   const [list, setList] = useState<Competition[]>([]);
   const [name, setName] = useState('');
   const [year, setYear] = useState(new Date().getFullYear());
   const [division, setDivision] = useState<'1' | '2'>('1');
+  const [compToDelete, setCompToDelete] = useState<Competition | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const load = () => {
     const competitions = getDb().competitions;
@@ -33,10 +36,16 @@ export const CompetitionsTab: React.FC<{ onUpdate: () => void }> = ({ onUpdate }
     setDivision('1');
   };
 
-  const remove = async (id: string) => {
-    // Removed confirm as it can be unreliable in iframes
-    await deleteItem('competitions', id);
-    onUpdate();
+  const confirmRemove = async () => {
+    if (!compToDelete) return;
+    setIsDeleting(true);
+    try {
+      await deleteItem('competitions', compToDelete.id);
+      setCompToDelete(null);
+      onUpdate();
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   const setActive = async (id: string) => {
@@ -62,16 +71,16 @@ export const CompetitionsTab: React.FC<{ onUpdate: () => void }> = ({ onUpdate }
             <span className="text-[10px] font-black text-amber-700 uppercase tracking-widest">Event Engine v2.0</span>
           </div>
           <h2 className="text-2xl sm:text-4xl font-black text-zinc-900 tracking-tighter uppercase leading-none">Arena de Competições</h2>
-          <p className="text-sm font-bold text-zinc-400 uppercase tracking-widest">Orquestração de Torneios e Interatléticas</p>
+          <p className="text-sm font-bold text-zinc-600 uppercase tracking-widest">Orquestração de Torneios e Interatléticas</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 sm:gap-4">
           <div className="bg-white px-5 sm:px-6 py-4 rounded-3xl border border-zinc-100 shadow-sm text-right">
-             <p className="text-[10px] font-black text-zinc-400 uppercase tracking-widest leading-none mb-1">Total Registradas</p>
+             <p className="text-xs font-black text-zinc-600 uppercase tracking-widest leading-none mb-1">Total Registradas</p>
              <p className="text-xl font-black text-zinc-900 leading-none">{list.length}</p>
           </div>
           <div className="bg-lobo-primary px-5 sm:px-6 py-4 rounded-3xl shadow-xl shadow-lobo-primary/20 text-lobo-secondary">
-             <p className="text-[10px] font-black text-lobo-secondary/60 uppercase tracking-widest leading-none mb-1">Ano Corrente</p>
+             <p className="text-xs font-black text-lobo-secondary uppercase tracking-widest leading-none mb-1">Ano Corrente</p>
              <p className="text-xl font-black leading-none">{new Date().getFullYear()}</p>
           </div>
         </div>
@@ -95,9 +104,9 @@ export const CompetitionsTab: React.FC<{ onUpdate: () => void }> = ({ onUpdate }
               
               <form onSubmit={add} className="space-y-6">
                 <div>
-                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-white/40 mb-2 block">Nome de Guerra do Evento</label>
+                  <label className="text-xs font-black uppercase tracking-[0.2em] text-white/80 mb-2 block">Nome de Guerra do Evento</label>
                   <input 
-                    className="w-full bg-white/5 border border-white/10 rounded-2xl p-5 text-sm font-bold text-white focus:ring-2 focus:ring-lobo-primary outline-none transition-all placeholder:text-white/20" 
+                    className="w-full bg-white/5 border border-white/15 rounded-2xl p-5 text-sm font-bold text-white focus:ring-2 focus:ring-lobo-primary outline-none transition-all placeholder:text-white/50" 
                     value={name} 
                     onChange={e => setName(e.target.value)} 
                     placeholder="Ex: INTERLOBOS 2026" 
@@ -106,21 +115,21 @@ export const CompetitionsTab: React.FC<{ onUpdate: () => void }> = ({ onUpdate }
                 </div>
 
                 <div>
-                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-white/40 mb-2 block">Calendário Esportivo</label>
+                  <label className="text-xs font-black uppercase tracking-[0.2em] text-white/80 mb-2 block">Calendário Esportivo</label>
                   <div className="relative">
                     <input 
-                      className="w-full bg-white/5 border border-white/10 rounded-2xl p-5 text-sm font-bold text-white focus:ring-2 focus:ring-lobo-primary outline-none transition-all" 
+                      className="w-full bg-white/5 border border-white/15 rounded-2xl p-5 text-sm font-bold text-white focus:ring-2 focus:ring-lobo-primary outline-none transition-all" 
                       type="number" 
                       value={year} 
                       onChange={e => setYear(Number(e.target.value))} 
                       required 
                     />
-                    <Calendar className="absolute right-5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/20" />
+                    <Calendar className="absolute right-5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/60" />
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-white/40 mb-2 block">Divisão do Torneio</label>
+                  <label className="text-xs font-black uppercase tracking-[0.2em] text-white/80 mb-2 block">Divisão do Torneio</label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 p-1 bg-white/5 border border-white/10 rounded-2xl">
                     <button
                       type="button"
@@ -169,8 +178,8 @@ export const CompetitionsTab: React.FC<{ onUpdate: () => void }> = ({ onUpdate }
                 <Target className="w-5 h-5 text-lobo-secondary" />
              </div>
              <div>
-                <h4 className="text-[10px] font-black text-zinc-900 uppercase tracking-widest mb-1.5 leading-none">Regra de Ativação</h4>
-                <p className="text-[10px] text-zinc-400 font-bold leading-relaxed uppercase tracking-tight">
+                <h4 className="text-xs font-black text-zinc-900 uppercase tracking-widest mb-1.5 leading-none">Regra de Ativação</h4>
+                <p className="text-xs text-zinc-600 font-bold leading-relaxed uppercase tracking-tight">
                    O sistema autoriza apenas UM evento ativo por ciclo. A ativação encerra operações em eventos legados.
                 </p>
              </div>
@@ -180,13 +189,13 @@ export const CompetitionsTab: React.FC<{ onUpdate: () => void }> = ({ onUpdate }
         {/* Competitions Grid */}
         <div className="xl:col-span-8 space-y-6">
           <div className="flex items-center justify-between px-2">
-            <h3 className="text-[10px] font-black text-zinc-400 uppercase tracking-[0.3em] flex items-center gap-2">
+            <h3 className="text-xs font-black text-zinc-600 uppercase tracking-[0.25em] flex items-center gap-2">
               <LayoutGrid className="w-3.5 h-3.5" />
               Arquivos de Batalha
             </h3>
             <div className="flex items-center gap-2">
                <div className="w-2 h-2 rounded-full bg-lobo-primary animate-pulse" />
-               <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest italic">Consistência de Dados Ativa</span>
+               <span className="text-xs font-bold text-zinc-600 uppercase tracking-widest italic">Consistência de Dados Ativa</span>
             </div>
           </div>
 
@@ -216,23 +225,23 @@ export const CompetitionsTab: React.FC<{ onUpdate: () => void }> = ({ onUpdate }
                        <div className="flex gap-2">
                           <div className={cn(
                             "flex items-center gap-2 px-3 py-1.5 rounded-full",
-                            c.isActive ? "bg-lobo-primary text-white" : "bg-zinc-100 text-zinc-400"
+                            c.isActive ? "bg-lobo-primary text-white" : "bg-zinc-100 text-zinc-600"
                           )}>
                              <Calendar className="w-3.5 h-3.5" />
-                             <span className="text-[10px] font-black uppercase tracking-tighter">{c.year}</span>
+                             <span className="text-xs font-black uppercase tracking-tighter">{c.year}</span>
                           </div>
                           <div className={cn(
-                            "flex items-center px-3 py-1.5 rounded-full font-black text-[10px] uppercase tracking-wider",
+                            "flex items-center px-3 py-1.5 rounded-full font-black text-xs uppercase tracking-wider",
                             c.isActive 
-                              ? "bg-lobo-primary/10 text-lobo-primary border border-lobo-primary/10"
-                              : "bg-zinc-100 text-zinc-500 border border-zinc-200"
+                              ? "bg-lobo-primary/10 text-lobo-primary border border-lobo-primary/15"
+                              : "bg-zinc-100 text-zinc-600 border border-zinc-200"
                           )}>
                             {c.division === '2' || c.name.toUpperCase().trim() === 'SEGUNDA DIVISÃO' || c.name.toUpperCase().trim() === 'SEGUNDA DIVISAO' ? '2ª Divisão' : '1ª Divisão'}
                           </div>
                        </div>
                        {c.isActive && (
                          <div className="flex items-center gap-2 text-lobo-primary">
-                            <span className="text-[10px] font-black uppercase tracking-widest">Ativo no Comando</span>
+                            <span className="text-xs font-black uppercase tracking-widest">Ativo no Comando</span>
                             <CheckCircle2 className="w-4 h-4 fill-lobo-primary text-lobo-primary" />
                          </div>
                        )}
@@ -246,8 +255,8 @@ export const CompetitionsTab: React.FC<{ onUpdate: () => void }> = ({ onUpdate }
                         {c.name}
                       </h4>
                       <p className={cn(
-                        "text-[10px] font-black uppercase tracking-widest",
-                        c.isActive ? "text-lobo-primary/40" : "text-zinc-400"
+                        "text-xs font-black uppercase tracking-widest",
+                        c.isActive ? "text-lobo-primary/80" : "text-zinc-600"
                       )}>
                         Identificador: {c.id.slice(0, 8)}
                       </p>
@@ -257,24 +266,28 @@ export const CompetitionsTab: React.FC<{ onUpdate: () => void }> = ({ onUpdate }
                       <div className="flex items-center gap-3">
                         {!c.isActive ? (
                           <button 
+                            type="button"
                             onClick={() => setActive(c.id)}
-                            className="flex-grow flex items-center justify-center gap-3 bg-zinc-900 text-white hover:bg-lobo-primary hover:text-zinc-900 py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all shadow-lg active:scale-95"
+                            className="flex-grow min-h-[44px] flex items-center justify-center gap-3 bg-zinc-900 text-white hover:bg-lobo-primary hover:text-white py-4 rounded-2xl text-xs font-black uppercase tracking-widest transition-all shadow-lg active:scale-95"
                           >
                             <Flag className="w-4 h-4" />
                             Assumir Controle
                           </button>
                         ) : (
-                          <div className="flex-grow flex items-center justify-center gap-3 bg-lobo-primary text-lobo-secondary py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest shadow-inner">
+                          <div className="flex-grow flex items-center justify-center gap-3 bg-lobo-primary text-lobo-secondary py-4 rounded-2xl text-xs font-black uppercase tracking-widest shadow-inner">
                             <Sparkles className="w-4 h-4 animate-pulse text-lobo-secondary" />
                             Sistema Operacional
                           </div>
                         )}
                         
                         <button 
-                          onClick={() => remove(c.id)}
+                          type="button"
+                          onClick={() => setCompToDelete(c)}
+                          aria-label={`Excluir competição ${c.name}`}
+                          title="Excluir competição"
                           className={cn(
-                            "w-14 h-14 flex items-center justify-center rounded-2xl transition-all active:scale-90 shadow-lg",
-                            c.isActive ? "bg-red-600 text-white hover:bg-red-700" : "bg-red-50 text-red-500 hover:bg-red-500 hover:text-white"
+                            "w-14 h-14 flex items-center justify-center rounded-2xl transition-all active:scale-90 shadow-lg shrink-0",
+                            c.isActive ? "bg-red-600 text-white hover:bg-red-700" : "bg-red-50 text-red-600 hover:bg-red-600 hover:text-white"
                           )}
                         >
                           <Trash2 className="w-5 h-5 transition-transform group-hover:scale-110" />
@@ -294,6 +307,15 @@ export const CompetitionsTab: React.FC<{ onUpdate: () => void }> = ({ onUpdate }
           </div>
         </div>
       </div>
+
+      <ConfirmDeleteModal
+        isOpen={!!compToDelete}
+        title="Excluir Competição"
+        itemName={compToDelete ? `${compToDelete.name} (${compToDelete.year})` : ''}
+        isLoading={isDeleting}
+        onCancel={() => !isDeleting && setCompToDelete(null)}
+        onConfirm={confirmRemove}
+      />
     </div>
   );
 };

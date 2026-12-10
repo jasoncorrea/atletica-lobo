@@ -12,6 +12,7 @@ import { cn } from '../../../lib/utils';
 import { collection, getDocs } from 'firebase/firestore';
 import { getConfig, getDb, addItem, deleteItem, updateItem, startListener, stopListener, db } from '../../../services/storageService';
 import { Declaration } from '../../../types';
+import { ConfirmDeleteModal } from '../../../components/ConfirmDeleteModal';
 
 // Set up pdfjs worker using the local build handled by Vite
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsWorker;
@@ -95,6 +96,19 @@ export const SecretariaTab: React.FC = () => {
   const [uploadStatus, setUploadStatus] = useState('');
   const [declaracoes, setDeclaracoes] = useState<Declaration[]>(getDb().declaracoes || []);
   const [searchQuery, setSearchQuery] = useState('');
+  const [declToDelete, setDeclToDelete] = useState<Declaration | null>(null);
+  const [isDeletingDecl, setIsDeletingDecl] = useState(false);
+
+  const confirmDeleteDeclaration = async () => {
+    if (!declToDelete) return;
+    setIsDeletingDecl(true);
+    try {
+      await deleteItem('declaracoes', declToDelete.id);
+      setDeclToDelete(null);
+    } finally {
+      setIsDeletingDecl(false);
+    }
+  };
   
   const certificateRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -969,7 +983,7 @@ export const SecretariaTab: React.FC = () => {
                 <input 
                   type="text"
                   placeholder="Pesquisar por nome, curso ou documento..."
-                  className="w-full bg-white border border-zinc-100 rounded-3xl pl-14 pr-8 py-5 text-sm font-bold shadow-sm focus:ring-4 focus:ring-[#5a0509]/10 outline-none transition-all placeholder:text-zinc-300"
+                  className="w-full bg-white border border-zinc-100 rounded-3xl pl-14 pr-8 py-5 text-sm font-bold shadow-sm focus:ring-4 focus:ring-[#5a0509]/10 outline-none transition-all placeholder:text-zinc-500"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                 />
@@ -990,16 +1004,16 @@ export const SecretariaTab: React.FC = () => {
                           </div>
                           <div className="min-w-0">
                             <p className="text-sm font-black text-zinc-900 break-words">{decl.fullName}</p>
-                            <p className="text-xs text-zinc-400 font-bold">
+                            <p className="text-xs text-zinc-600 font-bold">
                               Verificado em {new Date(decl.extractedAt).toLocaleDateString()}
                             </p>
                           </div>
                         </div>
                         <button
                           type="button"
-                          onClick={() => deleteItem('declaracoes', decl.id)}
+                          onClick={() => setDeclToDelete(decl)}
                           aria-label={`Excluir declaração de ${decl.fullName}`}
-                          className="w-11 h-11 shrink-0 rounded-xl bg-red-50 text-red-500 hover:bg-red-500 hover:text-white flex items-center justify-center transition-all active:scale-95"
+                          className="w-11 h-11 shrink-0 rounded-xl bg-red-50 text-red-600 hover:bg-red-600 hover:text-white flex items-center justify-center transition-all active:scale-95"
                         >
                           <Trash2 className="w-5 h-5" />
                         </button>
@@ -1044,19 +1058,19 @@ export const SecretariaTab: React.FC = () => {
                     <thead>
                       <tr className="border-b border-zinc-50">
                         <th className="px-8 py-6 text-left">
-                          <span className="text-[10px] font-black text-zinc-400 uppercase tracking-widest">Atleta / Beneficiário</span>
+                          <span className="text-xs font-black text-zinc-600 uppercase tracking-widest">Atleta / Beneficiário</span>
                         </th>
                         <th className="px-8 py-6 text-left">
-                          <span className="text-[10px] font-black text-zinc-400 uppercase tracking-widest">Curso Acadêmico</span>
+                          <span className="text-xs font-black text-zinc-600 uppercase tracking-widest">Curso Acadêmico</span>
                         </th>
                         <th className="px-8 py-6 text-left">
-                          <span className="text-[10px] font-black text-zinc-400 uppercase tracking-widest">Documento / ID</span>
+                          <span className="text-xs font-black text-zinc-600 uppercase tracking-widest">Documento / ID</span>
                         </th>
                         <th className="px-8 py-6 text-left">
-                          <span className="text-[10px] font-black text-zinc-400 uppercase tracking-widest">Emissão</span>
+                          <span className="text-xs font-black text-zinc-600 uppercase tracking-widest">Emissão</span>
                         </th>
                         <th className="px-8 py-6 text-right">
-                          <span className="text-[10px] font-black text-zinc-400 uppercase tracking-widest">Ações</span>
+                          <span className="text-xs font-black text-zinc-600 uppercase tracking-widest">Ações</span>
                         </th>
                       </tr>
                     </thead>
@@ -1077,20 +1091,20 @@ export const SecretariaTab: React.FC = () => {
                                 </div>
                                 <div>
                                   <p className="text-sm font-black text-zinc-900">{decl.fullName}</p>
-                                  <p className="text-[10px] text-zinc-400 font-bold uppercase tracking-tighter">Verificado em {new Date(decl.extractedAt).toLocaleDateString()}</p>
+                                  <p className="text-xs text-zinc-600 font-bold uppercase tracking-tighter">Verificado em {new Date(decl.extractedAt).toLocaleDateString()}</p>
                                 </div>
                               </div>
                             </td>
                             <td className="px-8 py-6">
-                              <span className="px-3 py-1.5 bg-zinc-100 rounded-lg text-[10px] font-black text-zinc-600 uppercase tracking-wider">
+                              <span className="px-3 py-1.5 bg-zinc-100 rounded-lg text-xs font-black text-zinc-700 uppercase tracking-wider">
                                 {decl.course.replace(/^(curso\s+de\s+|curso\s+)/i, '').trim()}
                               </span>
                             </td>
                             <td className="px-8 py-6">
-                              <p className="text-sm font-mono font-bold text-zinc-500">{decl.document}</p>
+                              <p className="text-sm font-mono font-bold text-zinc-600">{decl.document}</p>
                             </td>
                             <td className="px-8 py-6">
-                              <div className="flex items-center gap-2 text-zinc-500 font-bold text-xs">
+                              <div className="flex items-center gap-2 text-zinc-600 font-bold text-xs">
                                 <Calendar className="w-3.5 h-3.5" />
                                 {decl.issueDate}
                                 {decl.issueDate && decl.issueDate.split('/').length === 3 && (
@@ -1105,8 +1119,11 @@ export const SecretariaTab: React.FC = () => {
                             </td>
                             <td className="px-8 py-6 text-right">
                               <button 
-                                onClick={() => deleteItem('declaracoes', decl.id)}
-                                className="p-2.5 rounded-xl text-zinc-300 hover:text-red-500 hover:bg-red-50 transition-all active:scale-90"
+                                type="button"
+                                onClick={() => setDeclToDelete(decl)}
+                                aria-label={`Excluir declaração de ${decl.fullName}`}
+                                title="Excluir declaração"
+                                className="w-11 h-11 ml-auto rounded-xl bg-red-50 text-red-600 hover:bg-red-600 hover:text-white flex items-center justify-center transition-all active:scale-95"
                               >
                                 <Trash2 className="w-5 h-5" />
                               </button>
@@ -1117,11 +1134,11 @@ export const SecretariaTab: React.FC = () => {
                         <tr>
                           <td colSpan={5} className="px-8 py-20 text-center">
                             <div className="flex flex-col items-center gap-3">
-                              <div className="w-16 h-16 rounded-3xl bg-zinc-50 flex items-center justify-center text-zinc-200">
+                              <div className="w-16 h-16 rounded-3xl bg-zinc-50 flex items-center justify-center text-zinc-400">
                                 <ShieldCheck className="w-8 h-8" />
                               </div>
-                              <h4 className="text-sm font-black text-zinc-400 uppercase tracking-widest">Nenhuma declaração encontrada</h4>
-                              <p className="text-xs text-zinc-400 font-bold max-w-xs leading-relaxed opacity-60">
+                              <h4 className="text-sm font-black text-zinc-600 uppercase tracking-widest">Nenhuma declaração encontrada</h4>
+                              <p className="text-xs text-zinc-600 font-bold max-w-xs leading-relaxed">
                                 Faça o upload de um arquivo PDF para extrair as informações automaticamente.
                               </p>
                             </div>
@@ -1146,6 +1163,15 @@ export const SecretariaTab: React.FC = () => {
                 </div>
               </div>
             </div>
+
+            <ConfirmDeleteModal
+              isOpen={!!declToDelete}
+              title="Excluir Declaração"
+              itemName={declToDelete?.fullName || ''}
+              isLoading={isDeletingDecl}
+              onCancel={() => !isDeletingDecl && setDeclToDelete(null)}
+              onConfirm={confirmDeleteDeclaration}
+            />
           </motion.div>
         )}
       </AnimatePresence>

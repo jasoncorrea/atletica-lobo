@@ -4,6 +4,7 @@ import { Athletic, Competition } from '../../../types';
 import { motion, AnimatePresence } from 'motion/react';
 import { Plus, Edit2, Trash2, X, Camera, Shield } from 'lucide-react';
 import { cn } from '../../../lib/utils';
+import { ConfirmDeleteModal } from '../../../components/ConfirmDeleteModal';
 
 interface Props {
   comp: Competition;
@@ -14,6 +15,8 @@ export const AthleticsTab: React.FC<Props> = ({ comp }) => {
   const [name, setName] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState<string | null>(null);
+  const [itemToDelete, setItemToDelete] = useState<Athletic | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   
   const load = () => {
     const athletics = getDb().athletics.filter(a => a.competitionId === comp.id);
@@ -72,10 +75,16 @@ export const AthleticsTab: React.FC<Props> = ({ comp }) => {
     }
   };
 
-  const remove = async (id: string) => {
-    // Removed confirm as it can be unreliable in iframes
-    if (editingId === id) resetForm();
-    await deleteItem('athletics', id);
+  const confirmRemove = async () => {
+    if (!itemToDelete) return;
+    setIsDeleting(true);
+    try {
+      if (editingId === itemToDelete.id) resetForm();
+      await deleteItem('athletics', itemToDelete.id);
+      setItemToDelete(null);
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   return (
@@ -104,7 +113,7 @@ export const AthleticsTab: React.FC<Props> = ({ comp }) => {
 
           <div className="space-y-4">
             <div>
-              <label className="block text-[10px] font-black uppercase tracking-widest text-zinc-400 mb-1.5 ml-1">
+              <label className="block text-xs font-black uppercase tracking-widest text-zinc-600 mb-1.5 ml-1">
                 Nome da Instituição
               </label>
               <input 
@@ -141,12 +150,12 @@ export const AthleticsTab: React.FC<Props> = ({ comp }) => {
           </div>
         </motion.form>
 
-        <div className="mt-6 p-6 bg-lobo-dark rounded-2xl text-white overflow-hidden relative grayscale opacity-40 select-none">
+        <div className="mt-6 p-6 bg-lobo-dark rounded-2xl text-white overflow-hidden relative select-none">
           <div className="absolute top-0 right-0 p-4 opacity-10">
             <Shield className="w-20 h-20 rotate-12" />
           </div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] mb-2 opacity-50">Dica Lobo</p>
-          <p className="text-xs font-medium leading-relaxed">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] mb-2 text-lobo-secondary">Dica Lobo</p>
+          <p className="text-xs font-medium leading-relaxed text-white/85">
             Mantenha os nomes curtos e objetivos para uma melhor visualização na tabela de classificação geral.
           </p>
         </div>
@@ -155,8 +164,8 @@ export const AthleticsTab: React.FC<Props> = ({ comp }) => {
       {/* List Area */}
       <div className="xl:col-span-8 flex flex-col gap-3">
         <div className="flex items-center justify-between mb-2">
-          <h3 className="text-sm font-black text-zinc-400 uppercase tracking-widest ml-1">Instituições Cadastradas</h3>
-          <span className="text-[10px] bg-zinc-100 text-zinc-500 px-2 py-0.5 rounded-full font-bold">{list.length} unidades</span>
+          <h3 className="text-sm font-black text-zinc-600 uppercase tracking-widest ml-1">Instituições Cadastradas</h3>
+          <span className="text-xs bg-zinc-100 text-zinc-600 px-2.5 py-0.5 rounded-full font-bold">{list.length} unidades</span>
         </div>
 
         <AnimatePresence mode="popLayout">
@@ -203,7 +212,7 @@ export const AthleticsTab: React.FC<Props> = ({ comp }) => {
                 <div className="flex flex-col">
                   <span className="text-lg font-black text-zinc-900 tracking-tight">{a.name}</span>
                   <div className="flex items-center space-x-2 mt-0.5">
-                    <span className="text-[10px] bg-zinc-100 text-zinc-400 px-2 py-0.5 rounded font-bold uppercase tracking-wider">
+                    <span className="text-xs bg-zinc-100 text-zinc-600 px-2 py-0.5 rounded font-bold uppercase tracking-wider">
                       U-ID: {a.id.slice(-4).toUpperCase()}
                     </span>
                   </div>
@@ -212,22 +221,26 @@ export const AthleticsTab: React.FC<Props> = ({ comp }) => {
 
               <div className="flex items-center space-x-2 mt-4 sm:mt-0 w-full sm:w-auto border-t sm:border-0 pt-4 sm:pt-0">
                 <motion.button 
-                  whileHover={{ scale: 1.05 }}
+                  type="button"
+                  whileHover={{ scale: 1.03 }}
                   whileTap={{ scale: 0.95 }}
                   onClick={() => startEditing(a)} 
-                  className="flex-grow sm:flex-grow-0 min-h-[44px] md:min-h-0 flex items-center justify-center space-x-2 text-[10px] font-black uppercase tracking-widest bg-zinc-50 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 px-4 py-2.5 rounded-xl transition-all"
+                  aria-label={`Editar ${a.name}`}
+                  className="flex-grow sm:flex-grow-0 min-h-[44px] min-w-[44px] flex items-center justify-center space-x-2 text-xs font-black uppercase tracking-widest bg-zinc-100 text-zinc-700 hover:bg-zinc-200 hover:text-zinc-900 px-4 py-2.5 rounded-xl transition-all"
                 >
-                  <Edit2 className="w-3.5 h-3.5" />
+                  <Edit2 className="w-4 h-4" />
                   <span>Editar</span>
                 </motion.button>
                 
                 <motion.button 
-                  whileHover={{ scale: 1.05 }}
+                  type="button"
+                  whileHover={{ scale: 1.03 }}
                   whileTap={{ scale: 0.95 }}
-                  onClick={() => remove(a.id)} 
-                  className="flex-grow sm:flex-grow-0 min-h-[44px] md:min-h-0 flex items-center justify-center space-x-2 text-[10px] font-black uppercase tracking-widest bg-red-50 text-red-500 hover:bg-red-500 hover:text-white px-4 py-2.5 rounded-xl transition-all"
+                  onClick={() => setItemToDelete(a)} 
+                  aria-label={`Excluir ${a.name}`}
+                  className="flex-grow sm:flex-grow-0 min-h-[44px] min-w-[44px] flex items-center justify-center space-x-2 text-xs font-black uppercase tracking-widest bg-red-50 text-red-600 hover:bg-red-600 hover:text-white px-4 py-2.5 rounded-xl transition-all"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Trash2 className="w-4 h-4" />
                   <span>Excluir</span>
                 </motion.button>
               </div>
@@ -235,6 +248,15 @@ export const AthleticsTab: React.FC<Props> = ({ comp }) => {
           ))}
         </AnimatePresence>
       </div>
+
+      <ConfirmDeleteModal
+        isOpen={!!itemToDelete}
+        title="Excluir Atlética"
+        itemName={itemToDelete?.name || ''}
+        isLoading={isDeleting}
+        onCancel={() => !isDeleting && setItemToDelete(null)}
+        onConfirm={confirmRemove}
+      />
     </div>
   );
 };
