@@ -51,7 +51,7 @@ export const ModalitiesTab: React.FC<{ comp: Competition }> = ({ comp }) => {
   return (
     <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
       {/* Creation Area */}
-      <div className="xl:col-span-4 sticky top-24">
+      <div className="xl:col-span-4 xl:sticky xl:top-24">
         <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm space-y-5">
           <div className="flex items-center space-x-2 mb-2">
             <div className="p-2 bg-lobo-dark rounded-lg text-white">
@@ -73,7 +73,7 @@ export const ModalitiesTab: React.FC<{ comp: Competition }> = ({ comp }) => {
 
             <div>
               <label className="block text-[10px] font-black uppercase tracking-widest text-zinc-400 mb-1.5 ml-1">Categoria / Gênero</label>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 {['M', 'F', 'Misto'].map(g => {
                   const meta = getGenderMeta(g);
                   const isActive = gender === g;
@@ -149,7 +149,7 @@ export const ModalitiesTab: React.FC<{ comp: Competition }> = ({ comp }) => {
 
                   <button 
                     onClick={() => remove(m.id)}
-                    className="opacity-0 group-hover:opacity-100 p-2.5 bg-red-50 text-red-500 hover:bg-red-500 hover:text-white rounded-xl transition-all"
+                    className="opacity-100 lg:opacity-0 lg:group-hover:opacity-100 w-11 h-11 md:w-auto md:h-auto flex items-center justify-center p-2.5 bg-red-50 text-red-500 hover:bg-red-500 hover:text-white rounded-xl transition-all shrink-0"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>

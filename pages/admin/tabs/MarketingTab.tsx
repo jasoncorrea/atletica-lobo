@@ -234,8 +234,8 @@ export const MarketingTab: React.FC = () => {
     <div className="space-y-12 animate-fade-in">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
         <div>
-          <h2 className="text-4xl font-black text-zinc-900 tracking-tighter uppercase leading-none flex items-center gap-4">
-             <div className="w-12 h-12 bg-cyan-500 rounded-2xl flex items-center justify-center text-white shadow-xl shadow-cyan-500/20">
+          <h2 className="text-2xl sm:text-4xl font-black text-zinc-900 tracking-tighter uppercase leading-none flex items-center gap-3 sm:gap-4">
+             <div className="w-12 h-12 bg-cyan-500 rounded-2xl flex items-center justify-center text-white shadow-xl shadow-cyan-500/20 shrink-0">
                 <Share2 className="w-7 h-7" />
              </div>
              Engajamento Social
@@ -316,14 +316,14 @@ export const MarketingTab: React.FC = () => {
       {/* Analytics Charts */}
       {members.length > 0 && posts.length > 0 && (
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <div className="bg-white p-10 rounded-[3rem] border border-zinc-100 shadow-sm space-y-8">
+          <div className="bg-white p-5 sm:p-10 rounded-[2rem] sm:rounded-[3rem] border border-zinc-100 shadow-sm space-y-6 sm:space-y-8 min-w-0">
             <h3 className="text-sm font-black text-zinc-900 uppercase tracking-widest flex items-center gap-3">
               <div className="w-2 h-2 rounded-full bg-lobo-primary" />
               Ranking de Impacto Individual
             </h3>
             <div className="h-[350px] w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={memberStats} layout="vertical" margin={{ left: 20 }}>
+                <BarChart data={memberStats} layout="vertical" margin={{ left: 10 }}>
                   <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} stroke="#f8fafc" />
                   <XAxis type="number" hide />
                   <YAxis 
@@ -331,11 +331,12 @@ export const MarketingTab: React.FC = () => {
                     type="category" 
                     axisLine={false} 
                     tickLine={false} 
-                    tick={{ fontSize: 9, fontWeight: 900, fill: '#94a3b8' }} 
+                    width={90}
+                    tick={{ fontSize: 12, fontWeight: 900, fill: '#94a3b8' }} 
                   />
                   <Tooltip 
                     cursor={{ fill: '#f8fafc' }}
-                    contentStyle={{ borderRadius: '1.5rem', border: 'none', boxShadow: '0 10px 30px rgba(0,0,0,0.05)', fontWeight: 900, fontSize: '10px' }}
+                    contentStyle={{ borderRadius: '1.5rem', border: 'none', boxShadow: '0 10px 30px rgba(0,0,0,0.05)', fontWeight: 900, fontSize: '12px' }}
                   />
                   <Bar dataKey="shares" radius={[0, 12, 12, 0]} barSize={24}>
                     {memberStats.map((entry, index) => (
@@ -347,7 +348,7 @@ export const MarketingTab: React.FC = () => {
             </div>
           </div>
 
-          <div className="bg-white p-10 rounded-[3rem] border border-zinc-100 shadow-sm space-y-8">
+          <div className="bg-white p-5 sm:p-10 rounded-[2rem] sm:rounded-[3rem] border border-zinc-100 shadow-sm space-y-6 sm:space-y-8 min-w-0">
             <h3 className="text-sm font-black text-zinc-900 uppercase tracking-widest flex items-center gap-3">
               <div className="w-2 h-2 rounded-full bg-cyan-500" />
               Viralização por Conteúdo
@@ -367,7 +368,7 @@ export const MarketingTab: React.FC = () => {
                       ))}
                     </Pie>
                     <Tooltip 
-                      contentStyle={{ borderRadius: '1.5rem', border: 'none', boxShadow: '0 10px 30px rgba(0,0,0,0.05)', fontWeight: 900, fontSize: '10px' }}
+                      contentStyle={{ borderRadius: '1.5rem', border: 'none', boxShadow: '0 10px 30px rgba(0,0,0,0.05)', fontWeight: 900, fontSize: '12px' }}
                     />
                   </PieChart>
                </ResponsiveContainer>
@@ -388,12 +389,12 @@ export const MarketingTab: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
         {/* Members Management */}
         <section className="space-y-6">
-          <div className="bg-zinc-50 border border-zinc-100 rounded-[2.5rem] p-10">
-            <h3 className="text-xl font-black text-zinc-900 uppercase tracking-tight mb-8 flex items-center gap-3">
+          <div className="bg-zinc-50 border border-zinc-100 rounded-[2rem] sm:rounded-[2.5rem] p-5 sm:p-10">
+            <h3 className="text-xl font-black text-zinc-900 uppercase tracking-tight mb-6 sm:mb-8 flex items-center gap-3">
               <UserPlus className="w-6 h-6 text-lobo-primary" />
               ADICIONAR MEMBRO
             </h3>
-            <form onSubmit={handleAddMember} className="flex gap-3">
+            <form onSubmit={handleAddMember} className="flex flex-col sm:flex-row gap-3">
               <div className="relative flex-1">
                 <User className="absolute left-5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-300" />
                 <input 
@@ -406,15 +407,15 @@ export const MarketingTab: React.FC = () => {
               </div>
               <button 
                 type="submit"
-                className="bg-zinc-900 text-white px-6 rounded-2xl hover:bg-lobo-primary hover:text-zinc-900 shadow-xl active:scale-95 transition-all"
+                className="bg-zinc-900 text-white px-6 py-3.5 sm:py-0 rounded-2xl hover:bg-lobo-primary hover:text-zinc-900 shadow-xl active:scale-95 transition-all flex items-center justify-center"
               >
                 <Plus className="w-6 h-6" />
               </button>
             </form>
           </div>
 
-          <div className="bg-white border border-zinc-100 rounded-[3rem] overflow-hidden shadow-sm">
-             <div className="px-8 py-6 border-b border-zinc-50 bg-zinc-50/50 flex items-center justify-between">
+          <div className="bg-white border border-zinc-100 rounded-[2rem] sm:rounded-[3rem] overflow-hidden shadow-sm">
+             <div className="px-5 sm:px-8 py-5 sm:py-6 border-b border-zinc-50 bg-zinc-50/50 flex items-center justify-between">
                 <span className="text-[10px] font-black uppercase tracking-widest text-zinc-400">Tropa Ativa</span>
                 <div className="flex items-center gap-2 px-3 py-1 bg-white rounded-full border border-zinc-100">
                    <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -428,20 +429,20 @@ export const MarketingTab: React.FC = () => {
                       key={m.id}
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
-                      className="px-8 py-5 flex items-center justify-between group hover:bg-zinc-50/80 transition-all"
+                      className="px-5 sm:px-8 py-4 sm:py-5 flex items-center justify-between gap-3 group hover:bg-zinc-50/80 transition-all"
                     >
-                      <div className="flex items-center gap-4">
-                        <div className="w-10 h-10 rounded-xl bg-zinc-100 flex items-center justify-center text-zinc-400 group-hover:bg-lobo-primary/10 group-hover:text-lobo-primary transition-colors">
+                      <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+                        <div className="w-10 h-10 rounded-xl bg-zinc-100 flex items-center justify-center text-zinc-400 group-hover:bg-lobo-primary/10 group-hover:text-lobo-primary transition-colors shrink-0">
                           <User className="w-5 h-5" />
                         </div>
-                        <span className="text-xs font-black text-zinc-800 uppercase tracking-tighter">{m.name}</span>
+                        <span className="text-xs font-black text-zinc-800 uppercase tracking-tighter truncate">{m.name}</span>
                       </div>
                       <button 
                         type="button"
                         onClick={() => requestRemoveMember(m)}
                         aria-label={`Excluir membro ${m.name}`}
                         title="Excluir membro"
-                        className="w-10 h-10 shrink-0 flex items-center justify-center text-zinc-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all active:scale-95"
+                        className="w-11 h-11 md:w-10 md:h-10 shrink-0 flex items-center justify-center text-zinc-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all active:scale-95"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -454,8 +455,8 @@ export const MarketingTab: React.FC = () => {
 
         {/* Posts Management */}
         <section className="space-y-6">
-          <div className="bg-zinc-50 border border-zinc-100 rounded-[2.5rem] p-10">
-            <h3 className="text-xl font-black text-zinc-900 uppercase tracking-tight mb-8 flex items-center gap-3">
+          <div className="bg-zinc-50 border border-zinc-100 rounded-[2rem] sm:rounded-[2.5rem] p-5 sm:p-10">
+            <h3 className="text-xl font-black text-zinc-900 uppercase tracking-tight mb-6 sm:mb-8 flex items-center gap-3">
               <FileText className="w-6 h-6 text-cyan-500" />
               ADICIONAR PUBLICAÇÃO
             </h3>
@@ -470,7 +471,7 @@ export const MarketingTab: React.FC = () => {
                   required
                 />
               </div>
-              <div className="flex gap-3">
+              <div className="flex flex-col sm:flex-row gap-3">
                 <div className="relative flex-1">
                   <LinkIcon className="absolute left-5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-300" />
                   <input 
@@ -482,7 +483,7 @@ export const MarketingTab: React.FC = () => {
                 </div>
                 <button 
                   type="submit"
-                  className="bg-zinc-900 text-white px-6 rounded-2xl hover:bg-cyan-500 shadow-xl active:scale-95 transition-all"
+                  className="bg-zinc-900 text-white px-6 py-3.5 sm:py-0 rounded-2xl hover:bg-cyan-500 shadow-xl active:scale-95 transition-all flex items-center justify-center"
                 >
                   <Plus className="w-6 h-6" />
                 </button>
@@ -490,8 +491,8 @@ export const MarketingTab: React.FC = () => {
             </form>
           </div>
 
-          <div className="bg-white border border-zinc-100 rounded-[3rem] overflow-hidden shadow-sm">
-             <div className="px-8 py-6 border-b border-zinc-50 bg-zinc-50/50 flex items-center justify-between">
+          <div className="bg-white border border-zinc-100 rounded-[2rem] sm:rounded-[3rem] overflow-hidden shadow-sm">
+             <div className="px-5 sm:px-8 py-5 sm:py-6 border-b border-zinc-50 bg-zinc-50/50 flex items-center justify-between">
                 <span className="text-[10px] font-black uppercase tracking-widest text-zinc-400">Arquivos de Mídia</span>
                 <div className="flex items-center gap-2 px-3 py-1 bg-white rounded-full border border-zinc-100">
                    <div className="w-1.5 h-1.5 rounded-full bg-cyan-500 animate-pulse" />
@@ -505,14 +506,14 @@ export const MarketingTab: React.FC = () => {
                       key={p.id}
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
-                      className="px-8 py-5 flex items-center justify-between group hover:bg-zinc-50/80 transition-all"
+                      className="px-5 sm:px-8 py-4 sm:py-5 flex items-center justify-between gap-3 group hover:bg-zinc-50/80 transition-all"
                     >
-                      <div className="flex flex-col">
-                        <span className="text-xs font-black text-zinc-800 uppercase tracking-tighter">{p.title}</span>
+                      <div className="flex flex-col min-w-0">
+                        <span className="text-xs font-black text-zinc-800 uppercase tracking-tighter truncate">{p.title}</span>
                         {p.link && (
                           <div className="flex items-center gap-1.5 mt-1">
-                             <div className="w-1 h-1 rounded-full bg-cyan-500" />
-                             <a href={p.link} target="_blank" rel="noreferrer" className="text-[9px] text-cyan-600 font-black uppercase tracking-widest hover:underline">
+                             <div className="w-1 h-1 rounded-full bg-cyan-500 shrink-0" />
+                             <a href={p.link} target="_blank" rel="noreferrer" className="admin-inline-link text-[9px] text-cyan-600 font-black uppercase tracking-widest hover:underline">
                                Link de Verificação
                              </a>
                           </div>
@@ -523,7 +524,7 @@ export const MarketingTab: React.FC = () => {
                         onClick={() => requestRemovePost(p)}
                         aria-label={`Excluir publicação ${p.title}`}
                         title="Excluir publicação"
-                        className="w-10 h-10 shrink-0 flex items-center justify-center text-zinc-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all active:scale-95"
+                        className="w-11 h-11 md:w-10 md:h-10 shrink-0 flex items-center justify-center text-zinc-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all active:scale-95"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -537,10 +538,10 @@ export const MarketingTab: React.FC = () => {
 
       {/* Matrix Section */}
       {members.length > 0 && posts.length > 0 && (
-        <section className="bg-white border border-zinc-100 rounded-[3rem] overflow-hidden shadow-sm mt-12 pb-6">
-          <div className="px-8 py-6 border-b border-zinc-50 bg-zinc-50/50 flex items-center justify-between">
+        <section className="bg-white border border-zinc-100 rounded-[2rem] sm:rounded-[3rem] overflow-hidden shadow-sm mt-12 pb-6 min-w-0 max-w-full">
+          <div className="px-5 sm:px-8 py-5 sm:py-6 border-b border-zinc-50 bg-zinc-50/50 flex items-center justify-between">
             <h3 className="text-sm font-black uppercase tracking-widest text-zinc-900 flex items-center gap-3">
-              <Check className="w-5 h-5 text-emerald-500" />
+              <Check className="w-5 h-5 text-emerald-500 shrink-0" />
               Controle de Compartilhamento
             </h3>
           </div>
@@ -548,9 +549,9 @@ export const MarketingTab: React.FC = () => {
             <table className="w-full text-left border-collapse min-w-max">
               <thead>
                 <tr>
-                  <th className="px-8 py-6 text-[10px] font-black uppercase tracking-widest text-zinc-400 border-b border-zinc-100 bg-zinc-50/30 sticky left-0 z-20 backdrop-blur-md shadow-[10px_0_15px_-10px_rgba(0,0,0,0.05)]">Fiscal</th>
+                  <th className="px-4 sm:px-8 py-5 sm:py-6 text-[10px] font-black uppercase tracking-widest text-zinc-400 border-b border-zinc-100 bg-zinc-50/30 sticky left-0 z-20 backdrop-blur-md shadow-[10px_0_15px_-10px_rgba(0,0,0,0.05)]">Fiscal</th>
                   {posts.map(p => (
-                    <th key={p.id} className="px-4 py-6 text-[10px] font-black uppercase tracking-widest text-zinc-400 border-b border-zinc-100 text-center relative max-w-[150px] group">
+                    <th key={p.id} className="px-4 py-5 sm:py-6 text-[10px] font-black uppercase tracking-widest text-zinc-400 border-b border-zinc-100 text-center relative max-w-[150px] group">
                       <div className="w-full truncate mx-auto transition-all group-hover:bg-zinc-100 group-hover:p-1 rounded" title={p.title}>{p.title}</div>
                     </th>
                   ))}
@@ -559,17 +560,17 @@ export const MarketingTab: React.FC = () => {
               <tbody className="divide-y divide-zinc-50">
                 {members.map(m => (
                   <tr key={m.id} className="hover:bg-zinc-50/50 transition-colors group">
-                    <td className="px-8 py-5 text-xs font-black text-zinc-800 uppercase tracking-tighter sticky left-0 z-10 bg-white shadow-[10px_0_15px_-10px_rgba(0,0,0,0.05)] group-hover:bg-zinc-50/50 transition-colors">
+                    <td className="px-4 sm:px-8 py-4 sm:py-5 text-xs font-black text-zinc-800 uppercase tracking-tighter sticky left-0 z-10 bg-white shadow-[10px_0_15px_-10px_rgba(0,0,0,0.05)] group-hover:bg-zinc-50/50 transition-colors max-w-[130px] sm:max-w-none truncate">
                       {m.name}
                     </td>
                     {posts.map(p => {
                       const isShared = records.some(r => (r.id === `${m.id}_${p.id}` || (r.memberId === m.id && r.postId === p.id)) && r.shared !== false);
                       return (
-                        <td key={p.id} className="px-4 py-5 text-center">
+                        <td key={p.id} className="px-3 sm:px-4 py-4 sm:py-5 text-center">
                           <button 
                             onClick={() => toggleShare(m.id, p.id)}
                             className={cn(
-                              "w-10 h-10 rounded-2xl flex items-center justify-center transition-all mx-auto active:scale-95 duration-300",
+                              "w-11 h-11 md:w-10 md:h-10 rounded-2xl flex items-center justify-center transition-all mx-auto active:scale-95 duration-300",
                               isShared 
                                 ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/30 hover:bg-emerald-600 scale-110" 
                                 : "bg-zinc-100 text-zinc-300 hover:bg-zinc-200 hover:text-zinc-500"
@@ -604,7 +605,7 @@ export const MarketingTab: React.FC = () => {
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
               className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] max-w-sm bg-white rounded-[2.5rem] shadow-2xl z-[101] overflow-hidden border border-zinc-100"
             >
-              <div className="p-8 pb-4 flex items-center justify-between border-b border-zinc-50">
+              <div className="p-6 sm:p-8 pb-4 flex items-center justify-between border-b border-zinc-50">
                 <div className="flex items-center space-x-3 text-red-500">
                   <div className="p-2.5 bg-red-50 rounded-2xl">
                     <AlertTriangle className="w-6 h-6" />
@@ -622,13 +623,13 @@ export const MarketingTab: React.FC = () => {
                   type="button"
                   disabled={isDeleting}
                   onClick={() => setConfirmDelete(null)}
-                  className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-zinc-100 transition-colors disabled:opacity-50"
+                  className="w-11 h-11 md:w-8 md:h-8 flex items-center justify-center rounded-full hover:bg-zinc-100 transition-colors disabled:opacity-50"
                 >
                   <X className="w-5 h-5 text-zinc-400" />
                 </button>
               </div>
 
-              <div className="p-8 space-y-6">
+              <div className="p-6 sm:p-8 space-y-6">
                 <p className="text-zinc-500 text-xs font-semibold leading-relaxed">
                   {confirmDelete.type === 'member' ? (
                     <>

@@ -361,8 +361,8 @@ export const ResultsTab: React.FC<{ comp: Competition }> = ({ comp }) => {
   return (
     <div className="grid grid-cols-1 xl:grid-cols-12 gap-8">
       {/* Editor Area */}
-      <div className="xl:col-span-8 flex flex-col gap-6">
-        <section className="bg-white p-6 md:p-8 rounded-2xl border border-zinc-200 shadow-sm">
+      <div className="xl:col-span-8 min-w-0 flex flex-col gap-6">
+        <section className="bg-white p-5 md:p-8 rounded-2xl border border-zinc-200 shadow-sm min-w-0">
           <header className="flex items-center justify-between mb-8">
             <div className="flex items-center space-x-3">
               <div className="p-2.5 bg-lobo-primary/10 rounded-xl text-lobo-primary">
@@ -436,7 +436,7 @@ export const ResultsTab: React.FC<{ comp: Competition }> = ({ comp }) => {
                   className="space-y-6 overflow-hidden"
                 >
                   {/* Permitir trocar de modo (Lista Direta vs Chaveamento) para todas as modalidades */}
-                  <div className="inline-flex p-1 bg-zinc-100 rounded-xl border border-zinc-200">
+                  <div className="flex w-full sm:inline-flex sm:w-auto p-1 bg-zinc-100 rounded-xl border border-zinc-200">
                     <button 
                       onClick={() => {
                         if (inputMode === 'bracket') {
@@ -446,7 +446,7 @@ export const ResultsTab: React.FC<{ comp: Competition }> = ({ comp }) => {
                         setInputMode('manual');
                       }}
                       className={cn(
-                        "flex items-center space-x-2 px-6 py-2 rounded-lg text-xs font-bold transition-all",
+                        "flex-1 sm:flex-none justify-center flex items-center space-x-2 px-4 sm:px-6 py-2.5 sm:py-2 rounded-lg text-xs font-bold transition-all",
                         inputMode === 'manual' ? "bg-white text-lobo-primary shadow-sm" : "text-zinc-500 hover:text-zinc-700"
                       )}
                     >
@@ -465,7 +465,7 @@ export const ResultsTab: React.FC<{ comp: Competition }> = ({ comp }) => {
                         setInputMode('bracket');
                       }}
                       className={cn(
-                        "flex items-center space-x-2 px-6 py-2 rounded-lg text-xs font-bold transition-all",
+                        "flex-1 sm:flex-none justify-center flex items-center space-x-2 px-4 sm:px-6 py-2.5 sm:py-2 rounded-lg text-xs font-bold transition-all",
                         inputMode === 'bracket' ? "bg-white text-lobo-primary shadow-sm" : "text-zinc-500 hover:text-zinc-700"
                       )}
                     >
@@ -477,7 +477,7 @@ export const ResultsTab: React.FC<{ comp: Competition }> = ({ comp }) => {
                   {inputMode === 'manual' ? (
                     <motion.div 
                       layout
-                      className="grid grid-cols-1 md:grid-cols-2 gap-4 p-6 bg-zinc-50 rounded-2xl border border-zinc-200"
+                      className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 sm:p-6 bg-zinc-50 rounded-2xl border border-zinc-200"
                     >
                       {[1,2,3,4,5,6,7,8].map(r => (
                         <div key={r} className="flex items-center space-x-3 group">
@@ -507,7 +507,7 @@ export const ResultsTab: React.FC<{ comp: Competition }> = ({ comp }) => {
                   ) : (
                     <motion.div 
                       layout
-                      className="bg-lobo-dark p-8 rounded-2xl border border-zinc-800 overflow-x-auto relative"
+                      className="bg-lobo-dark p-4 sm:p-8 rounded-2xl border border-zinc-800 overflow-x-auto relative"
                     >
                       <div className="absolute inset-0 opacity-5 pointer-events-none bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:24px_24px]" />
                       
@@ -520,7 +520,7 @@ export const ResultsTab: React.FC<{ comp: Competition }> = ({ comp }) => {
                               <div className="flex flex-col gap-1.5 p-3 bg-zinc-800/50 rounded-2xl border border-zinc-700 shadow-xl backdrop-blur-sm">
                                 <div className="flex items-center gap-2">
                                   <select 
-                                    className="bg-zinc-900 text-white text-[10px] font-bold border border-zinc-700 rounded-lg px-2 py-1 flex-grow outline-none focus:border-lobo-primary transition-colors"
+                                    className="bg-zinc-900 text-white text-[10px] font-bold border border-zinc-700 rounded-lg px-2 py-2 md:py-1 flex-grow outline-none focus:border-lobo-primary transition-colors min-w-0"
                                     value={o.p1 || ''} 
                                     onChange={(e) => handleOitavasSelect(idx, 'p1', e.target.value)}
                                   >
@@ -530,16 +530,16 @@ export const ResultsTab: React.FC<{ comp: Competition }> = ({ comp }) => {
                                   <button 
                                     onClick={() => o.p1 && handleOitavasWinner(idx, o.p1)}
                                     className={cn(
-                                      "w-5 h-5 rounded-lg border border-zinc-600 flex items-center justify-center transition-all",
+                                      "w-11 h-11 md:w-5 md:h-5 shrink-0 rounded-lg border border-zinc-600 flex items-center justify-center transition-all",
                                       o.winner === o.p1 ? "bg-green-500 border-green-400 text-white shadow-[0_0_10px_rgba(34,197,94,0.3)]" : "bg-zinc-950 hover:border-zinc-500"
                                     )}
                                   >
-                                    <Trophy className="w-3 h-3" />
+                                    <Trophy className="w-3.5 h-3.5 md:w-3 md:h-3" />
                                   </button>
                                 </div>
                                 <div className="flex items-center gap-2">
                                   <select 
-                                    className="bg-zinc-900 text-white text-[10px] font-bold border border-zinc-700 rounded-lg px-2 py-1 flex-grow outline-none focus:border-lobo-primary transition-colors"
+                                    className="bg-zinc-900 text-white text-[10px] font-bold border border-zinc-700 rounded-lg px-2 py-2 md:py-1 flex-grow outline-none focus:border-lobo-primary transition-colors min-w-0"
                                     value={o.p2 || ''} 
                                     onChange={(e) => handleOitavasSelect(idx, 'p2', e.target.value)}
                                   >
@@ -549,11 +549,11 @@ export const ResultsTab: React.FC<{ comp: Competition }> = ({ comp }) => {
                                   <button 
                                     onClick={() => o.p2 && handleOitavasWinner(idx, o.p2)}
                                     className={cn(
-                                      "w-5 h-5 rounded-lg border border-zinc-600 flex items-center justify-center transition-all",
+                                      "w-11 h-11 md:w-5 md:h-5 shrink-0 rounded-lg border border-zinc-600 flex items-center justify-center transition-all",
                                       o.winner === o.p2 ? "bg-green-500 border-green-400 text-white shadow-[0_0_10px_rgba(34,197,94,0.3)]" : "bg-zinc-950 hover:border-zinc-500"
                                     )}
                                   >
-                                    <Trophy className="w-3 h-3" />
+                                    <Trophy className="w-3.5 h-3.5 md:w-3 md:h-3" />
                                   </button>
                                 </div>
                               </div>
@@ -691,7 +691,7 @@ export const ResultsTab: React.FC<{ comp: Competition }> = ({ comp }) => {
       </div>
 
       {/* History Area */}
-      <div className="xl:col-span-4 flex flex-col gap-6">
+      <div className="xl:col-span-4 min-w-0 flex flex-col gap-6">
         <section className="bg-zinc-50 p-6 rounded-2xl border border-zinc-200 min-h-[400px]">
           <header className="flex items-center justify-between mb-6">
             <div className="flex items-center space-x-2">
@@ -724,26 +724,26 @@ export const ResultsTab: React.FC<{ comp: Competition }> = ({ comp }) => {
                       <span className="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-1">Resultado Final</span>
                       <span className="font-black text-sm text-zinc-900 tracking-tight">{getModalityName(r.modalityId)}</span>
                     </div>
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1.5 shrink-0">
                       <button 
                         onClick={(e) => {
                           e.stopPropagation();
                           handleEdit(r);
                         }}
-                        className="bg-zinc-100 hover:bg-lobo-primary hover:text-white p-1.5 rounded-lg text-zinc-400 active:scale-90 transition-all"
+                        className="w-11 h-11 md:w-auto md:h-auto flex items-center justify-center bg-zinc-100 hover:bg-lobo-primary hover:text-white p-1.5 rounded-lg text-zinc-400 active:scale-90 transition-all"
                         title="Editar"
                       >
-                        <Edit2 className="w-3.5 h-3.5" />
+                        <Edit2 className="w-4 h-4 md:w-3.5 md:h-3.5" />
                       </button>
                       <button 
                         onClick={(e) => {
                           e.stopPropagation();
                           setConfirmDelete(r);
                         }}
-                        className="bg-zinc-100 hover:bg-red-500 hover:text-white p-1.5 rounded-lg text-zinc-400 active:scale-90 transition-all"
+                        className="w-11 h-11 md:w-auto md:h-auto flex items-center justify-center bg-zinc-100 hover:bg-red-500 hover:text-white p-1.5 rounded-lg text-zinc-400 active:scale-90 transition-all"
                         title="Apagar"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-4 h-4 md:w-3.5 md:h-3.5" />
                       </button>
                     </div>
                   </div>
@@ -786,7 +786,7 @@ export const ResultsTab: React.FC<{ comp: Competition }> = ({ comp }) => {
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
               className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] max-w-sm bg-white rounded-[2.5rem] shadow-2xl z-[101] overflow-hidden border border-zinc-100"
             >
-              <div className="p-8 pb-4 flex items-center justify-between border-b border-zinc-50">
+              <div className="p-6 sm:p-8 pb-4 flex items-center justify-between border-b border-zinc-50">
                 <div className="flex items-center space-x-3 text-red-500">
                   <div className="p-2.5 bg-red-50 rounded-2xl">
                     <AlertTriangle className="w-6 h-6" />
@@ -798,13 +798,13 @@ export const ResultsTab: React.FC<{ comp: Competition }> = ({ comp }) => {
                 </div>
                 <button 
                   onClick={() => setConfirmDelete(null)} 
-                  className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-zinc-100 transition-colors"
+                  className="w-11 h-11 md:w-8 md:h-8 flex items-center justify-center rounded-full hover:bg-zinc-100 transition-colors"
                 >
                   <X className="w-5 h-5 text-zinc-400" />
                 </button>
               </div>
 
-              <div className="p-8 space-y-6">
+              <div className="p-6 sm:p-8 space-y-6">
                 <p className="text-zinc-500 text-xs font-semibold leading-relaxed">
                   Tem certeza que deseja apagar o resultado da modalidade <span className="font-bold text-zinc-900 uppercase">{getModalityName(confirmDelete.modalityId)}</span>? Esta ação irá remover o resultado e recalcular a pontuação do campeonato.
                 </p>

@@ -242,8 +242,8 @@ export const SociosTab: React.FC = () => {
       </div>
 
       {/* Main Grid: Import & Summary */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <section className="lg:col-span-2 bg-lobo-dark text-white p-10 rounded-[3rem] shadow-2xl relative overflow-hidden group">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8">
+        <section className="lg:col-span-2 bg-lobo-dark text-white p-6 md:p-10 rounded-[2.5rem] md:rounded-[3rem] shadow-2xl relative overflow-hidden group">
           <div className="relative z-10 space-y-8">
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center">
@@ -370,16 +370,16 @@ export const SociosTab: React.FC = () => {
             />
           </div>
           
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
             {['Ativo', '2026', '2025'].map(filter => (
               <button
                 key={filter}
                 onClick={() => toggleFilter(filter)}
                 className={cn(
-                  "px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest border transition-all",
+                  "flex-1 sm:flex-none px-4 md:px-6 py-2.5 rounded-xl text-xs md:text-[10px] font-black uppercase tracking-widest border transition-all active:scale-95",
                   activeFilters.includes(filter)
                     ? "bg-lobo-dark border-lobo-dark text-white shadow-xl shadow-black/10"
-                    : "bg-white border-zinc-200 text-zinc-400 hover:border-zinc-300 shadow-sm"
+                    : "bg-white border-zinc-200 text-zinc-500 md:text-zinc-400 hover:border-zinc-300 shadow-sm"
                 )}
               >
                 {filter}
@@ -388,8 +388,66 @@ export const SociosTab: React.FC = () => {
           </div>
         </div>
 
-        {/* Members Table */}
-        <div className="bg-white rounded-[2.5rem] border border-zinc-200 shadow-sm overflow-hidden">
+        {/* Mobile Cards View (< 768px) */}
+        <div className="md:hidden space-y-3">
+          {filteredSocios.map(s => (
+            <div
+              key={s.id}
+              className="bg-white rounded-3xl border border-zinc-200 p-4 shadow-sm space-y-3"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={() => setSelectedSocio(s)}
+                  className="text-left min-w-0 flex-1 active:scale-[0.99] transition-transform"
+                >
+                  <p className="text-sm font-black text-zinc-900 uppercase leading-snug break-words">
+                    {s.name}
+                  </p>
+                  <p className="text-xs font-bold text-zinc-500 mt-0.5">
+                    {s.cpf ? `CPF: ${s.cpf}` : 'Sem identificação'}
+                  </p>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => deleteItem('socios', s.id)}
+                  aria-label={`Excluir sócio ${s.name}`}
+                  className="w-11 h-11 shrink-0 rounded-xl bg-red-50 text-red-500 hover:bg-red-500 hover:text-white flex items-center justify-center active:scale-95 transition-all"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-zinc-100 text-xs font-bold">
+                <span className="text-zinc-500 tabular-nums flex items-center gap-1">
+                  <Hash className="w-3.5 h-3.5" />
+                  RA: {s.ra || '---'}
+                </span>
+                <span className="text-zinc-600 bg-zinc-100 px-2.5 py-1 rounded-lg uppercase">
+                  {s.plan || 'Plano Padrão'}
+                </span>
+                <span className={cn(
+                  "flex items-center gap-1.5 font-black uppercase",
+                  isSocioActive(s) ? "text-green-600" : "text-amber-600"
+                )}>
+                  <span className={cn("w-2 h-2 rounded-full", isSocioActive(s) ? "bg-green-500" : "bg-amber-500")} />
+                  {s.expiryDate || '---'}
+                </span>
+              </div>
+            </div>
+          ))}
+          {filteredSocios.length === 0 && (
+            <div className="bg-white rounded-3xl border border-zinc-200 py-14 px-6 text-center">
+              <div className="flex flex-col items-center justify-center opacity-40">
+                <Users className="w-12 h-12 mb-3" />
+                <p className="text-sm font-black text-zinc-900 uppercase tracking-wider italic">Base de dados vazia para esta busca</p>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Desktop Members Table (>= 768px) */}
+        <div className="hidden md:block bg-white rounded-[2.5rem] border border-zinc-200 shadow-sm overflow-hidden">
            <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
@@ -440,7 +498,7 @@ export const SociosTab: React.FC = () => {
                       <td className="px-8 py-5 text-right">
                         <button 
                            onClick={() => deleteItem('socios', s.id)}
-                           className="w-9 h-9 rounded-xl text-zinc-200 hover:text-red-500 hover:bg-red-50 flex items-center justify-center transition-all opacity-0 group-hover:opacity-100 shadow-sm bg-white"
+                           className="w-9 h-9 rounded-xl text-zinc-200 hover:text-red-500 hover:bg-red-50 flex items-center justify-center transition-all opacity-100 lg:opacity-0 lg:group-hover:opacity-100 shadow-sm bg-white"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -478,16 +536,16 @@ export const SociosTab: React.FC = () => {
               initial={{ opacity: 0, scale: 0.95, y: 30 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 30 }}
-              className="relative w-full max-w-xl bg-white rounded-[3.5rem] shadow-2xl overflow-hidden"
+              className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto bg-white rounded-[2.5rem] md:rounded-[3.5rem] shadow-2xl"
             >
-              <div className="bg-lobo-dark p-12 text-white relative">
-                 <div className="absolute top-0 right-0 p-8">
-                    <button onClick={() => setSelectedSocio(null)} className="w-12 h-12 flex items-center justify-center bg-white/10 hover:bg-white/20 rounded-2xl transition-all">
+              <div className="bg-lobo-dark p-6 md:p-12 text-white relative">
+                 <div className="absolute top-0 right-0 p-5 md:p-8">
+                    <button onClick={() => setSelectedSocio(null)} className="w-11 h-11 md:w-12 md:h-12 flex items-center justify-center bg-white/10 hover:bg-white/20 rounded-2xl transition-all">
                        <X className="w-6 h-6" />
                     </button>
                  </div>
                  
-                 <div className="space-y-4">
+                 <div className="space-y-4 pr-12">
                     <div className={cn(
                        "inline-flex items-center px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border",
                        selectedSocio.status === 'Ativo' ? "bg-green-500/10 text-green-400 border-green-500/20" : "bg-red-500/10 text-red-400 border-red-500/20"
@@ -495,8 +553,8 @@ export const SociosTab: React.FC = () => {
                        {selectedSocio.status}
                     </div>
                     <div>
-                       <h3 className="text-4xl font-black tracking-tight leading-tight uppercase">{selectedSocio.name}</h3>
-                       <p className="text-xs font-black text-lobo-primary uppercase tracking-[0.2em] mt-2 mb-6">{selectedSocio.plan || 'Associado Lobo'}</p>
+                       <h3 className="text-2xl md:text-4xl font-black tracking-tight leading-tight uppercase break-words">{selectedSocio.name}</h3>
+                       <p className="text-xs font-black text-lobo-primary uppercase tracking-[0.2em] mt-2 mb-4 md:mb-6">{selectedSocio.plan || 'Associado Lobo'}</p>
                     </div>
                  </div>
 
@@ -505,7 +563,7 @@ export const SociosTab: React.FC = () => {
                  </div>
               </div>
 
-              <div className="p-12">
+              <div className="p-6 md:p-12">
                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-10">
                     <div className="space-y-6">
                        <h5 className="text-[10px] font-black text-zinc-400 uppercase tracking-widest border-b border-zinc-100 pb-2">Informações Pessoais</h5>
@@ -577,7 +635,7 @@ export const SociosTab: React.FC = () => {
         )}
       </AnimatePresence>
 
-      <footer className="p-10 bg-zinc-100/80 rounded-[3rem] border border-zinc-200">
+      <footer className="p-6 md:p-10 bg-zinc-100/80 rounded-[2.5rem] md:rounded-[3rem] border border-zinc-200">
          <div className="flex flex-col lg:flex-row items-center gap-10">
             <div className="w-16 h-16 rounded-[1.5rem] bg-white border border-zinc-200 flex items-center justify-center shadow-lg shadow-black/[0.03]">
                <Info className="w-8 h-8 text-lobo-primary" />

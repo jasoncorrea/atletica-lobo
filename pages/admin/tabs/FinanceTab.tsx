@@ -151,13 +151,13 @@ export const FinanceTab: React.FC = () => {
   return (
     <div className="space-y-8 animate-fade-in">
       {/* Finance Navigation */}
-      <div className="flex items-center border-b border-zinc-200">
+      <div className="flex items-center border-b border-zinc-200 overflow-x-auto custom-scrollbar">
         {menuItems.map(item => (
           <button
             key={item.id}
             onClick={() => setSubTab(item.id as any)}
             className={cn(
-              "px-8 py-4 text-xs font-black uppercase tracking-widest transition-all relative",
+              "px-4 md:px-8 py-4 text-xs font-black uppercase tracking-widest transition-all relative whitespace-nowrap shrink-0",
               subTab === item.id ? "text-lobo-secondary" : "text-zinc-400 hover:text-zinc-600"
             )}
           >
@@ -165,7 +165,7 @@ export const FinanceTab: React.FC = () => {
             {subTab === item.id && (
               <motion.div 
                 layoutId="financeTab"
-                className="absolute bottom-0 left-8 right-8 h-0.5 bg-lobo-secondary" 
+                className="absolute bottom-0 left-4 right-4 md:left-8 md:right-8 h-0.5 bg-lobo-secondary" 
               />
             )}
           </button>
@@ -200,19 +200,19 @@ export const FinanceTab: React.FC = () => {
           </section>
 
           {/* Action Bar */}
-          <section className="bg-zinc-100/50 border border-zinc-200 p-4 rounded-2xl flex flex-col md:flex-row gap-4 items-center justify-between">
-            <div className="flex items-center gap-2">
-              <button className="flex items-center gap-2 px-4 py-2 bg-lobo-secondary text-lobo-dark rounded-xl text-[10px] font-black uppercase tracking-widest hover:brightness-110 transition-all">
+          <section className="bg-zinc-100/50 border border-zinc-200 p-4 rounded-2xl flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
+            <div className="flex flex-wrap items-center gap-2">
+              <button className="flex items-center justify-center gap-2 px-4 py-2.5 bg-lobo-secondary text-lobo-dark rounded-xl text-xs md:text-[10px] font-black uppercase tracking-widest hover:brightness-110 transition-all">
                 <Download className="w-3.5 h-3.5" />
                 Exportar
               </button>
-              <div className="h-6 w-px bg-zinc-200 mx-2" />
-              <button className="flex items-center gap-2 px-4 py-2 bg-white border border-zinc-200 text-zinc-600 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-zinc-50 transition-all">
+              <div className="hidden md:block h-6 w-px bg-zinc-200 mx-2" />
+              <button className="flex items-center justify-center gap-2 px-4 py-2.5 bg-white border border-zinc-200 text-zinc-600 rounded-xl text-xs md:text-[10px] font-black uppercase tracking-widest hover:bg-zinc-50 transition-all">
                 <CalendarIcon className="w-3.5 h-3.5" />
                 Selecionar Período
                 <Plus className="w-3 h-3 text-zinc-400" />
               </button>
-              <button className="flex items-center gap-2 px-4 py-2 bg-white border border-zinc-200 text-zinc-600 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-zinc-50 transition-all">
+              <button className="flex items-center justify-center gap-2 px-4 py-2.5 bg-white border border-zinc-200 text-zinc-600 rounded-xl text-xs md:text-[10px] font-black uppercase tracking-widest hover:bg-zinc-50 transition-all">
                 <Filter className="w-3.5 h-3.5" />
                 Filtros
               </button>
@@ -348,11 +348,11 @@ export const FinanceTab: React.FC = () => {
 
       {subTab === 'transactions' && (
         <div className="space-y-6">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4">
             <h3 className="text-xl font-black text-zinc-900 tracking-tight uppercase">Histórico de Lançamentos</h3>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
               <select 
-                className="bg-zinc-100 border-none rounded-xl text-xs font-bold px-4 py-2.5 focus:ring-2 focus:ring-lobo-primary transition-all pointer-events-auto"
+                className="bg-zinc-100 border-none rounded-xl text-xs font-bold px-4 py-3 focus:ring-2 focus:ring-lobo-primary transition-all pointer-events-auto"
                 value={filterCategory}
                 onChange={(e) => setFilterCategory(e.target.value)}
               >
@@ -361,67 +361,113 @@ export const FinanceTab: React.FC = () => {
               </select>
               <button 
                 onClick={() => setShowAddModal(true)}
-                className="flex items-center gap-2 bg-lobo-secondary text-lobo-dark px-5 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg shadow-lobo-primary/20"
+                className="flex items-center justify-center gap-2 bg-lobo-secondary text-lobo-dark px-5 py-3 rounded-xl text-xs md:text-[10px] font-black uppercase tracking-widest shadow-lg shadow-lobo-primary/20 active:scale-95 transition-all"
               >
-                <Plus className="w-3.5 h-3.5" />
+                <Plus className="w-4 h-4 md:w-3.5 md:h-3.5" />
                 Novo Lançamento
               </button>
             </div>
           </div>
 
-          <div className="bg-white border border-zinc-200 rounded-[2rem] overflow-hidden shadow-sm">
-             <table className="w-full text-left">
-                <thead>
-                   <tr className="bg-zinc-50 border-b border-zinc-100">
-                      <th className="px-6 py-4 text-[10px] font-black text-zinc-400 uppercase tracking-widest">Data</th>
-                      <th className="px-6 py-4 text-[10px] font-black text-zinc-400 uppercase tracking-widest">Descrição</th>
-                      <th className="px-6 py-4 text-[10px] font-black text-zinc-400 uppercase tracking-widest">Conta</th>
-                      <th className="px-6 py-4 text-[10px] font-black text-zinc-400 uppercase tracking-widest text-right">Valor</th>
-                      <th className="px-6 py-4 w-20"></th>
-                   </tr>
-                </thead>
-                <tbody className="divide-y divide-zinc-100 font-medium">
-                   {getFilteredTransactions().map(t => (
-                      <tr key={t.id} className="group hover:bg-zinc-50/50 transition-colors">
-                         <td className="px-6 py-4">
-                            <span className="text-[11px] font-bold text-zinc-400 tabular-nums">
-                               {new Date(t.date).toLocaleDateString()}
-                            </span>
-                         </td>
-                         <td className="px-6 py-4">
-                            <div>
-                               <p className="text-sm font-black text-zinc-900 tracking-tight">{t.description}</p>
-                               <span className="text-[9px] font-bold text-lobo-primary/60 uppercase tracking-widest">
-                                  {categories.find(c => c.id === t.categoryId)?.name || 'Geral'}
-                               </span>
-                            </div>
-                         </td>
-                         <td className="px-6 py-4">
-                            <span className="inline-flex items-center gap-1.5 px-2 py-1 bg-zinc-100 rounded-lg text-[9px] font-bold text-zinc-500 uppercase tracking-wider">
-                               {t.account}
-                            </span>
-                         </td>
-                         <td className="px-6 py-4 text-right">
-                            <span className={cn(
-                               "text-sm font-black tabular-nums",
-                               t.type === 'income' ? "text-green-600" : "text-red-500"
-                            )}>
-                               {t.type === 'income' ? '+' : '-'} {formatCurrency(t.amount).replace('R$', '').trim()}
-                            </span>
-                            <span className="ml-1 text-[10px] font-bold text-zinc-400">BRL</span>
-                         </td>
-                         <td className="px-6 py-4">
-                            <button 
-                               onClick={() => deleteTransaction(t.id)}
-                               className="w-8 h-8 rounded-lg bg-red-50 text-red-400 flex items-center justify-center opacity-0 group-hover:opacity-100 hover:bg-red-500 hover:text-white transition-all shadow-sm"
-                            >
-                               <Trash2 className="w-4 h-4" />
-                            </button>
-                         </td>
-                      </tr>
-                   ))}
-                </tbody>
-             </table>
+          {/* Mobile Cards View (< 768px) */}
+          <div className="md:hidden space-y-3">
+            {getFilteredTransactions().map(t => (
+              <div key={t.id} className="bg-white border border-zinc-200 rounded-3xl p-4 shadow-sm space-y-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-black text-zinc-900 leading-snug break-words">{t.description}</p>
+                    <p className="text-xs font-bold text-lobo-primary/70 uppercase mt-0.5">
+                      {categories.find(c => c.id === t.categoryId)?.name || 'Geral'}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => deleteTransaction(t.id)}
+                    aria-label={`Excluir lançamento ${t.description}`}
+                    className="w-11 h-11 shrink-0 rounded-xl bg-red-50 text-red-500 hover:bg-red-500 hover:text-white flex items-center justify-center active:scale-95 transition-all"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-zinc-100">
+                  <div className="flex items-center gap-2 text-xs font-bold text-zinc-500">
+                    <span className="tabular-nums">{new Date(t.date).toLocaleDateString()}</span>
+                    <span>•</span>
+                    <span className="px-2 py-0.5 bg-zinc-100 rounded-lg uppercase">{t.account}</span>
+                  </div>
+                  <span className={cn(
+                    "text-sm font-black tabular-nums",
+                    t.type === 'income' ? "text-green-600" : "text-red-500"
+                  )}>
+                    {t.type === 'income' ? '+' : '-'} {formatCurrency(t.amount)}
+                  </span>
+                </div>
+              </div>
+            ))}
+            {getFilteredTransactions().length === 0 && (
+              <div className="bg-white border border-zinc-200 rounded-3xl py-16 px-6 flex flex-col items-center justify-center text-center opacity-40">
+                <Activity className="w-12 h-12 mb-3" />
+                <p className="text-sm font-bold uppercase tracking-wider">Nenhum lançamento registrado</p>
+              </div>
+            )}
+          </div>
+
+          {/* Desktop Table View (>= 768px) */}
+          <div className="hidden md:block bg-white border border-zinc-200 rounded-[2rem] overflow-hidden shadow-sm">
+             <div className="overflow-x-auto">
+               <table className="w-full text-left">
+                  <thead>
+                     <tr className="bg-zinc-50 border-b border-zinc-100">
+                        <th className="px-6 py-4 text-[10px] font-black text-zinc-400 uppercase tracking-widest">Data</th>
+                        <th className="px-6 py-4 text-[10px] font-black text-zinc-400 uppercase tracking-widest">Descrição</th>
+                        <th className="px-6 py-4 text-[10px] font-black text-zinc-400 uppercase tracking-widest">Conta</th>
+                        <th className="px-6 py-4 text-[10px] font-black text-zinc-400 uppercase tracking-widest text-right">Valor</th>
+                        <th className="px-6 py-4 w-20"></th>
+                     </tr>
+                  </thead>
+                  <tbody className="divide-y divide-zinc-100 font-medium">
+                     {getFilteredTransactions().map(t => (
+                        <tr key={t.id} className="group hover:bg-zinc-50/50 transition-colors">
+                           <td className="px-6 py-4">
+                              <span className="text-[11px] font-bold text-zinc-400 tabular-nums">
+                                 {new Date(t.date).toLocaleDateString()}
+                              </span>
+                           </td>
+                           <td className="px-6 py-4">
+                              <div>
+                                 <p className="text-sm font-black text-zinc-900 tracking-tight">{t.description}</p>
+                                 <span className="text-[9px] font-bold text-lobo-primary/60 uppercase tracking-widest">
+                                    {categories.find(c => c.id === t.categoryId)?.name || 'Geral'}
+                                 </span>
+                              </div>
+                           </td>
+                           <td className="px-6 py-4">
+                              <span className="inline-flex items-center gap-1.5 px-2 py-1 bg-zinc-100 rounded-lg text-[9px] font-bold text-zinc-500 uppercase tracking-wider">
+                                 {t.account}
+                              </span>
+                           </td>
+                           <td className="px-6 py-4 text-right">
+                              <span className={cn(
+                                 "text-sm font-black tabular-nums",
+                                 t.type === 'income' ? "text-green-600" : "text-red-500"
+                              )}>
+                                 {t.type === 'income' ? '+' : '-'} {formatCurrency(t.amount).replace('R$', '').trim()}
+                              </span>
+                              <span className="ml-1 text-[10px] font-bold text-zinc-400">BRL</span>
+                           </td>
+                           <td className="px-6 py-4">
+                              <button 
+                                 onClick={() => deleteTransaction(t.id)}
+                                 className="w-8 h-8 rounded-lg bg-red-50 text-red-400 flex items-center justify-center opacity-100 lg:opacity-0 lg:group-hover:opacity-100 hover:bg-red-500 hover:text-white transition-all shadow-sm"
+                              >
+                                 <Trash2 className="w-4 h-4" />
+                              </button>
+                           </td>
+                        </tr>
+                     ))}
+                  </tbody>
+               </table>
+             </div>
              {getFilteredTransactions().length === 0 && (
                 <div className="py-24 flex flex-col items-center justify-center text-center opacity-20">
                    <Activity className="w-16 h-16 mb-4" />
@@ -466,7 +512,7 @@ export const FinanceTab: React.FC = () => {
                           {c.isDefault ? (
                              <span className="px-2 py-0.5 bg-zinc-200 rounded-md text-[8px] font-black text-zinc-500 uppercase">Sistema</span>
                           ) : (
-                             <button onClick={() => deleteTransaction(c.id)} className="text-zinc-300 hover:text-red-500 transition-colors">
+                             <button onClick={() => deleteTransaction(c.id)} className="w-11 h-11 md:w-auto md:h-auto flex items-center justify-center rounded-xl text-zinc-400 hover:text-red-500 transition-colors">
                                 <Trash2 className="w-4 h-4" />
                              </button>
                           )}
@@ -493,25 +539,25 @@ export const FinanceTab: React.FC = () => {
                   initial={{ scale: 0.9, opacity: 0, y: 20 }}
                   animate={{ scale: 1, opacity: 1, y: 0 }}
                   exit={{ scale: 0.9, opacity: 0, y: 20 }}
-                  className="bg-white w-full max-w-lg rounded-[3rem] shadow-2xl relative z-10 overflow-hidden"
+                  className="bg-white w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-[2.5rem] sm:rounded-[3rem] shadow-2xl relative z-10"
                >
-                  <div className="p-10">
-                     <div className="flex items-center justify-between mb-8">
-                        <h3 className="text-2xl font-black text-zinc-900 tracking-tight uppercase">
+                  <div className="p-6 sm:p-10">
+                     <div className="flex items-center justify-between mb-6 sm:mb-8">
+                        <h3 className="text-xl sm:text-2xl font-black text-zinc-900 tracking-tight uppercase">
                            {type === 'income' ? 'Registrar Entrada' : 'Registrar Saída'}
                         </h3>
-                        <button onClick={() => setShowAddModal(false)} className="p-2 hover:bg-zinc-100 rounded-full transition-colors">
+                        <button onClick={() => setShowAddModal(false)} className="w-11 h-11 flex items-center justify-center hover:bg-zinc-100 rounded-full transition-colors">
                            <X className="w-6 h-6 text-zinc-400" />
                         </button>
                      </div>
                      
                      <form onSubmit={addTransaction} className="space-y-6">
-                        <div className="grid grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                            <button 
                               type="button" 
                               onClick={() => setType('income')}
                               className={cn(
-                                 "p-4 rounded-2xl text-[10px] font-black uppercase tracking-widest border transition-all",
+                                 "p-4 rounded-2xl text-xs sm:text-[10px] font-black uppercase tracking-widest border transition-all",
                                  type === 'income' ? "bg-green-50 border-green-500 text-green-700" : "bg-white border-zinc-200 text-zinc-400"
                               )}
                            >
@@ -521,7 +567,7 @@ export const FinanceTab: React.FC = () => {
                               type="button" 
                               onClick={() => setType('expense')}
                               className={cn(
-                                 "p-4 rounded-2xl text-[10px] font-black uppercase tracking-widest border transition-all",
+                                 "p-4 rounded-2xl text-xs sm:text-[10px] font-black uppercase tracking-widest border transition-all",
                                  type === 'expense' ? "bg-red-50 border-red-500 text-red-700" : "bg-white border-zinc-200 text-zinc-400"
                               )}
                            >
@@ -530,7 +576,7 @@ export const FinanceTab: React.FC = () => {
                         </div>
 
                         <div className="space-y-4">
-                           <div className="grid grid-cols-2 gap-4">
+                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                               <div>
                                  <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-1 block">Valor (R$)</label>
                                  <input 
@@ -555,7 +601,7 @@ export const FinanceTab: React.FC = () => {
                               />
                            </div>
 
-                           <div className="grid grid-cols-2 gap-4">
+                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                               <div>
                                  <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-1 block">Conta</label>
                                  <select 
@@ -581,7 +627,7 @@ export const FinanceTab: React.FC = () => {
                            </div>
                         </div>
 
-                        <div className="pt-4 flex gap-3">
+                        <div className="pt-4 flex flex-col sm:flex-row gap-3">
                            <button 
                               type="button"
                               onClick={() => setShowAddModal(false)}

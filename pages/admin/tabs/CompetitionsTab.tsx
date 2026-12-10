@@ -61,16 +61,16 @@ export const CompetitionsTab: React.FC<{ onUpdate: () => void }> = ({ onUpdate }
             <Sparkles className="w-3 h-3 text-amber-500" />
             <span className="text-[10px] font-black text-amber-700 uppercase tracking-widest">Event Engine v2.0</span>
           </div>
-          <h2 className="text-4xl font-black text-zinc-900 tracking-tighter uppercase leading-none">Arena de Competições</h2>
+          <h2 className="text-2xl sm:text-4xl font-black text-zinc-900 tracking-tighter uppercase leading-none">Arena de Competições</h2>
           <p className="text-sm font-bold text-zinc-400 uppercase tracking-widest">Orquestração de Torneios e Interatléticas</p>
         </div>
 
-        <div className="flex items-center gap-4">
-          <div className="bg-white px-6 py-4 rounded-3xl border border-zinc-100 shadow-sm text-right">
+        <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+          <div className="bg-white px-5 sm:px-6 py-4 rounded-3xl border border-zinc-100 shadow-sm text-right">
              <p className="text-[10px] font-black text-zinc-400 uppercase tracking-widest leading-none mb-1">Total Registradas</p>
              <p className="text-xl font-black text-zinc-900 leading-none">{list.length}</p>
           </div>
-          <div className="bg-lobo-primary px-6 py-4 rounded-3xl shadow-xl shadow-lobo-primary/20 text-lobo-secondary">
+          <div className="bg-lobo-primary px-5 sm:px-6 py-4 rounded-3xl shadow-xl shadow-lobo-primary/20 text-lobo-secondary">
              <p className="text-[10px] font-black text-lobo-secondary/60 uppercase tracking-widest leading-none mb-1">Ano Corrente</p>
              <p className="text-xl font-black leading-none">{new Date().getFullYear()}</p>
           </div>
@@ -82,9 +82,9 @@ export const CompetitionsTab: React.FC<{ onUpdate: () => void }> = ({ onUpdate }
         <motion.div 
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
-          className="xl:col-span-4 sticky top-28"
+          className="xl:col-span-4 xl:sticky xl:top-28"
         >
-          <div className="bg-lobo-dark rounded-[2.5rem] p-10 text-white relative overflow-hidden shadow-2xl">
+          <div className="bg-lobo-dark rounded-[2rem] sm:rounded-[2.5rem] p-6 sm:p-10 text-white relative overflow-hidden shadow-2xl">
             <div className="relative z-10 space-y-8">
               <div className="flex items-center gap-3">
                 <div className="p-3 bg-lobo-secondary rounded-2xl text-lobo-dark">
@@ -121,7 +121,7 @@ export const CompetitionsTab: React.FC<{ onUpdate: () => void }> = ({ onUpdate }
 
                 <div>
                   <label className="text-[10px] font-black uppercase tracking-[0.2em] text-white/40 mb-2 block">Divisão do Torneio</label>
-                  <div className="grid grid-cols-2 gap-3 p-1 bg-white/5 border border-white/10 rounded-2xl">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 p-1 bg-white/5 border border-white/10 rounded-2xl">
                     <button
                       type="button"
                       onClick={() => setDivision('1')}
@@ -205,14 +205,14 @@ export const CompetitionsTab: React.FC<{ onUpdate: () => void }> = ({ onUpdate }
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ delay: idx * 0.05 }}
                   className={cn(
-                    "relative p-8 rounded-[2.5rem] border transition-all duration-500 group overflow-hidden",
+                    "relative p-6 sm:p-8 rounded-[2rem] sm:rounded-[2.5rem] border transition-all duration-500 group overflow-hidden",
                     c.isActive 
                       ? "bg-lobo-secondary text-lobo-primary border-lobo-secondary shadow-2xl shadow-lobo-primary/10" 
                       : "bg-white text-zinc-900 border-zinc-200 hover:border-lobo-primary hover:shadow-xl group"
                   )}
                 >
                   <div className="relative z-10 flex flex-col h-full space-y-6">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                        <div className="flex gap-2">
                           <div className={cn(
                             "flex items-center gap-2 px-3 py-1.5 rounded-full",

@@ -61,7 +61,7 @@ export const BirthdaysTab: React.FC = () => {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
       {/* Registration Form */}
-      <div className="lg:col-span-4 sticky top-24">
+      <div className="lg:col-span-4 lg:sticky lg:top-24">
         <section className="bg-white p-6 rounded-3xl border border-zinc-200 shadow-sm relative overflow-hidden">
           <div className="absolute top-0 right-0 p-6 opacity-[0.03] pointer-events-none">
             <Cake className="w-32 h-32 rotate-12" />
@@ -184,7 +184,7 @@ export const BirthdaysTab: React.FC = () => {
 
                   <button 
                     onClick={() => removeMember(m.id)}
-                    className="p-2.5 text-zinc-400 hover:text-red-500 hover:bg-red-50 bg-zinc-50 sm:bg-transparent rounded-xl transition-all sm:opacity-0 sm:group-hover:opacity-100 flex items-center justify-center shadow-sm sm:shadow-none"
+                    className="w-11 h-11 md:w-auto md:h-auto p-2.5 text-zinc-400 hover:text-red-500 hover:bg-red-50 bg-zinc-50 lg:bg-transparent rounded-xl transition-all lg:opacity-0 lg:group-hover:opacity-100 flex items-center justify-center shadow-sm lg:shadow-none shrink-0"
                     title="Excluir Aniversariante"
                   >
                     <Trash2 className="w-4 h-4" />

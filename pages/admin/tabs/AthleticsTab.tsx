@@ -81,7 +81,7 @@ export const AthleticsTab: React.FC<Props> = ({ comp }) => {
   return (
     <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
       {/* Form Sidebar */}
-      <div className="xl:col-span-4 sticky top-24">
+      <div className="xl:col-span-4 xl:sticky xl:top-24">
         <motion.form 
           layout
           onSubmit={handleSubmit} 
@@ -183,13 +183,18 @@ export const AthleticsTab: React.FC<Props> = ({ comp }) => {
                   )}
                   
                   <label className={cn(
-                    "absolute inset-0 bg-black/40 rounded-2xl flex items-center justify-center cursor-pointer opacity-0 group-hover/photo:opacity-100 transition-opacity",
-                    isUploading === a.id && "opacity-100"
+                    "absolute inset-0 bg-black/0 lg:bg-black/40 rounded-2xl flex items-center justify-center cursor-pointer lg:opacity-0 lg:group-hover/photo:opacity-100 transition-opacity",
+                    isUploading === a.id && "bg-black/40 opacity-100 lg:opacity-100"
                   )}>
                     {isUploading === a.id ? (
                       <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                     ) : (
-                      <Camera className="w-6 h-6 text-white" />
+                      <>
+                        <Camera className="hidden lg:block w-6 h-6 text-white" />
+                        <span className="lg:hidden absolute -bottom-1 -right-1 w-6 h-6 rounded-lg bg-lobo-primary text-white flex items-center justify-center shadow-md border border-white">
+                          <Camera className="w-3.5 h-3.5" />
+                        </span>
+                      </>
                     )}
                     <input type="file" hidden accept="image/*" onChange={e => e.target.files?.[0] && uploadLogo(a.id, e.target.files[0])} />
                   </label>
@@ -210,7 +215,7 @@ export const AthleticsTab: React.FC<Props> = ({ comp }) => {
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   onClick={() => startEditing(a)} 
-                  className="flex-grow sm:flex-grow-0 flex items-center justify-center space-x-2 text-[10px] font-black uppercase tracking-widest bg-zinc-50 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 px-4 py-2.5 rounded-xl transition-all"
+                  className="flex-grow sm:flex-grow-0 min-h-[44px] md:min-h-0 flex items-center justify-center space-x-2 text-[10px] font-black uppercase tracking-widest bg-zinc-50 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 px-4 py-2.5 rounded-xl transition-all"
                 >
                   <Edit2 className="w-3.5 h-3.5" />
                   <span>Editar</span>
@@ -220,7 +225,7 @@ export const AthleticsTab: React.FC<Props> = ({ comp }) => {
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   onClick={() => remove(a.id)} 
-                  className="flex-grow sm:flex-grow-0 flex items-center justify-center space-x-2 text-[10px] font-black uppercase tracking-widest bg-red-50 text-red-500 hover:bg-red-500 hover:text-white px-4 py-2.5 rounded-xl transition-all"
+                  className="flex-grow sm:flex-grow-0 min-h-[44px] md:min-h-0 flex items-center justify-center space-x-2 text-[10px] font-black uppercase tracking-widest bg-red-50 text-red-500 hover:bg-red-500 hover:text-white px-4 py-2.5 rounded-xl transition-all"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>Excluir</span>

@@ -52,7 +52,7 @@ export const PenaltiesTab: React.FC<{ comp: Competition }> = ({ comp }) => {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
       {/* Danger Form */}
-      <div className="lg:col-span-4 sticky top-24">
+      <div className="lg:col-span-4 lg:sticky lg:top-24">
         <form onSubmit={add} className="bg-red-50/50 p-6 rounded-2xl border border-red-100 shadow-sm space-y-5 relative overflow-hidden">
           <div className="absolute top-0 right-0 w-32 h-32 bg-red-100/50 rounded-full -translate-y-12 translate-x-12 blur-3xl pointer-events-none" />
           
@@ -83,7 +83,7 @@ export const PenaltiesTab: React.FC<{ comp: Competition }> = ({ comp }) => {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-[10px] font-black uppercase tracking-widest text-red-900/50 mb-1.5 ml-1">Pontos Perdidos</label>
                 <div className="relative">
@@ -171,7 +171,7 @@ export const PenaltiesTab: React.FC<{ comp: Competition }> = ({ comp }) => {
                 <div className="flex flex-col items-end">
                   <button 
                     onClick={() => remove(p.id)}
-                    className="opacity-0 group-hover:opacity-100 p-2.5 bg-zinc-50 text-zinc-400 hover:bg-red-500 hover:text-white rounded-xl transition-all"
+                    className="opacity-100 lg:opacity-0 lg:group-hover:opacity-100 w-11 h-11 md:w-auto md:h-auto flex items-center justify-center p-2.5 bg-zinc-50 text-zinc-400 hover:bg-red-500 hover:text-white rounded-xl transition-all shrink-0"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>

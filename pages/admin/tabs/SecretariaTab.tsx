@@ -379,7 +379,7 @@ export const SecretariaTab: React.FC = () => {
   ).sort((a, b) => (a.fullName || '').localeCompare(b.fullName || ''));
 
   return (
-    <div className="space-y-12 animate-fade-in pb-20">
+    <div className="space-y-10 md:space-y-12 animate-fade-in pb-20 overflow-x-clip">
       {/* Hidden File Input for Declarations (Root level for ref reliability) */}
       <input 
         id="pdf-upload-input"
@@ -392,11 +392,11 @@ export const SecretariaTab: React.FC = () => {
       />
 
       {/* Sub-tab Switcher */}
-      <div className="flex bg-zinc-100 p-1.5 rounded-2xl w-fit">
+      <div className="flex bg-zinc-100 p-1.5 rounded-2xl w-full sm:w-fit">
         <button
           onClick={() => setActiveSubTab('certificados')}
           className={cn(
-            "px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all",
+            "flex-1 sm:flex-none px-4 sm:px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all",
             activeSubTab === 'certificados' 
               ? "bg-white text-[#5a0509] shadow-sm" 
               : "text-zinc-400 hover:text-zinc-600"
@@ -407,7 +407,7 @@ export const SecretariaTab: React.FC = () => {
         <button
           onClick={() => setActiveSubTab('declaracoes')}
           className={cn(
-            "px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all",
+            "flex-1 sm:flex-none px-4 sm:px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all",
             activeSubTab === 'declaracoes' 
               ? "bg-white text-[#5a0509] shadow-sm" 
               : "text-zinc-400 hover:text-zinc-600"
@@ -570,8 +570,8 @@ export const SecretariaTab: React.FC = () => {
 
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
         <div>
-          <h2 className="text-4xl font-black text-zinc-900 tracking-tighter uppercase leading-none flex items-center gap-4">
-             <div className="w-12 h-12 bg-purple-500 rounded-2xl flex items-center justify-center text-white shadow-xl shadow-purple-500/20">
+          <h2 className="text-2xl sm:text-4xl font-black text-zinc-900 tracking-tighter uppercase leading-none flex items-center gap-3 sm:gap-4">
+             <div className="w-12 h-12 bg-purple-500 rounded-2xl flex items-center justify-center text-white shadow-xl shadow-purple-500/20 shrink-0">
                 <BadgeCheck className="w-7 h-7" />
              </div>
              Secretaria de Certificados
@@ -584,7 +584,7 @@ export const SecretariaTab: React.FC = () => {
           onClick={handleDownload}
           disabled={isGenerating}
           className={cn(
-            "px-8 py-4 rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl flex items-center gap-3 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed group border-none cursor-pointer",
+            "w-full sm:w-auto justify-center px-6 sm:px-8 py-4 rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl flex items-center gap-3 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed group border-none cursor-pointer",
             isGenerating ? "bg-zinc-400 text-white" : "bg-[#5a0509] text-white hover:bg-[#300305]"
           )}
         >
@@ -597,10 +597,10 @@ export const SecretariaTab: React.FC = () => {
         </button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-        <div className="lg:col-span-5 space-y-8">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
+        <div className="lg:col-span-5 space-y-6 lg:space-y-8">
           {/* Recipient Details */}
-          <section className="bg-white border border-zinc-100 p-8 rounded-[2.5rem] shadow-sm space-y-6">
+          <section className="bg-white border border-zinc-100 p-5 sm:p-8 rounded-[2.5rem] shadow-sm space-y-6">
              <header className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center text-purple-600">
                   <User className="w-5 h-5" />
@@ -612,13 +612,13 @@ export const SecretariaTab: React.FC = () => {
                 <div className="space-y-2">
                   <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest px-1">Nome Completo</label>
                   <input 
-                    className="w-full bg-zinc-50 border border-zinc-100 rounded-2xl px-6 py-4 text-sm font-bold focus:ring-2 focus:ring-[#5a0509] outline-none transition-all"
+                    className="w-full bg-zinc-50 border border-zinc-100 rounded-2xl px-4 sm:px-6 py-4 text-sm font-bold focus:ring-2 focus:ring-[#5a0509] outline-none transition-all"
                     value={data.recipientName}
                     onChange={(e) => updateField('recipientName', e.target.value)}
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest px-1">RG</label>
                     <input 
@@ -698,7 +698,7 @@ export const SecretariaTab: React.FC = () => {
                 <h3 className="text-xs font-black text-zinc-900 uppercase tracking-widest">Emissão</h3>
              </header>
 
-             <div className="grid grid-cols-2 gap-4">
+             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest px-1">Cidade de Emissão</label>
                   <input 
@@ -739,8 +739,8 @@ export const SecretariaTab: React.FC = () => {
         </div>
 
         {/* Certificate Preview Column */}
-        <div className="lg:col-span-7">
-           <div className="sticky top-40 space-y-6">
+        <div className="lg:col-span-7 min-w-0">
+           <div className="lg:sticky lg:top-40 space-y-6">
               <div className="flex items-center justify-between px-2">
                 <div className="flex items-center gap-3">
                   <Eye className="w-5 h-5 text-zinc-400" />
@@ -749,13 +749,12 @@ export const SecretariaTab: React.FC = () => {
               </div>
 
               {/* Responsive Container for the oversized Certificate */}
-              <div className="bg-zinc-100 rounded-[2.5rem] p-6 border border-zinc-200 overflow-hidden shadow-inner flex items-center justify-center min-h-[400px]">
+              <div className="bg-zinc-100 rounded-[2rem] md:rounded-[2.5rem] p-3 md:p-6 border border-zinc-200 overflow-hidden shadow-inner flex items-center justify-center min-h-[240px] md:min-h-[400px]">
                  <div className="w-full relative overflow-hidden aspect-[297/210] bg-white rounded-xl shadow-2xl border border-zinc-200 flex items-center justify-center">
                     {/* The Actual oversized certificate, scaled down to fit */}
                     <div 
-                      className="absolute origin-center transition-all duration-300 pointer-events-none"
+                      className="absolute origin-center transition-all duration-300 pointer-events-none scale-[0.26] sm:scale-[0.4]"
                       style={{
-                        transform: 'scale(0.4)',
                         width: '1123px',
                         height: '794px'
                       }}
@@ -976,8 +975,70 @@ export const SecretariaTab: React.FC = () => {
                 />
               </div>
 
-              {/* Declarations List/Table */}
-              <div className="bg-white border border-zinc-100 rounded-[2.5rem] shadow-sm overflow-hidden">
+              {/* Mobile Declarations Cards (< 768px) */}
+              <div className="md:hidden space-y-3">
+                {filteredDeclaracoes.length > 0 ? (
+                  filteredDeclaracoes.map((decl) => (
+                    <div
+                      key={decl.id}
+                      className="bg-white border border-zinc-100 rounded-3xl p-4 shadow-sm space-y-3"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-center gap-3 min-w-0 flex-1">
+                          <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-black text-xs shrink-0">
+                            {decl.fullName.charAt(0)}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-sm font-black text-zinc-900 break-words">{decl.fullName}</p>
+                            <p className="text-xs text-zinc-400 font-bold">
+                              Verificado em {new Date(decl.extractedAt).toLocaleDateString()}
+                            </p>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => deleteItem('declaracoes', decl.id)}
+                          aria-label={`Excluir declaração de ${decl.fullName}`}
+                          className="w-11 h-11 shrink-0 rounded-xl bg-red-50 text-red-500 hover:bg-red-500 hover:text-white flex items-center justify-center transition-all active:scale-95"
+                        >
+                          <Trash2 className="w-5 h-5" />
+                        </button>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-zinc-100 text-xs">
+                        <span className="px-2.5 py-1 bg-zinc-100 rounded-lg font-black text-zinc-600 uppercase">
+                          {decl.course.replace(/^(curso\s+de\s+|curso\s+)/i, '').trim()}
+                        </span>
+                        <span className="font-mono font-bold text-zinc-500">{decl.document}</span>
+                        <span className="ml-auto inline-flex items-center gap-1.5 text-zinc-600 font-bold">
+                          <Calendar className="w-3.5 h-3.5" />
+                          {decl.issueDate}
+                          {decl.issueDate && decl.issueDate.split('/').length === 3 && (
+                            <span className={cn(
+                              "w-2 h-2 rounded-full",
+                              parseInt(`${decl.issueDate.split('/')[2]}${decl.issueDate.split('/')[1].padStart(2, '0')}${decl.issueDate.split('/')[0].padStart(2, '0')}`, 10) >= 20260317
+                                ? "bg-green-500"
+                                : "bg-yellow-500"
+                            )} />
+                          )}
+                        </span>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="bg-white border border-zinc-100 rounded-3xl px-6 py-14 text-center">
+                    <div className="flex flex-col items-center gap-3">
+                      <div className="w-14 h-14 rounded-3xl bg-zinc-50 flex items-center justify-center text-zinc-300">
+                        <ShieldCheck className="w-7 h-7" />
+                      </div>
+                      <p className="text-sm font-black text-zinc-500 uppercase">Nenhuma declaração encontrada</p>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Desktop Declarations List/Table (>= 768px) */}
+              <div className="hidden md:block bg-white border border-zinc-100 rounded-[2.5rem] shadow-sm overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full border-collapse">
                     <thead>

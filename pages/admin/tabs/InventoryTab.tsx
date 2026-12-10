@@ -133,11 +133,11 @@ export const InventoryTab: React.FC = () => {
           <p className="text-sm font-bold text-zinc-400 mt-1 uppercase tracking-widest">Produtos, Uniformes e Acessórios</p>
         </div>
 
-        <div className="flex items-center gap-3 bg-zinc-100/50 p-2 rounded-2xl border border-zinc-200">
+        <div className="flex items-center gap-2 sm:gap-3 bg-zinc-100/50 p-2 rounded-2xl border border-zinc-200 w-full sm:w-auto">
           <button 
             onClick={() => { setSubTab('list'); resetForm(); }}
             className={cn(
-              "px-6 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all",
+              "flex-1 sm:flex-none px-4 sm:px-6 py-3 rounded-xl text-xs sm:text-[10px] font-black uppercase tracking-widest transition-all",
               subTab === 'list' ? "bg-lobo-secondary text-lobo-dark shadow-xl" : "text-zinc-500 hover:text-zinc-800"
             )}
           >
@@ -146,7 +146,7 @@ export const InventoryTab: React.FC = () => {
           <button 
             onClick={() => setSubTab('add')}
             className={cn(
-              "px-6 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-2",
+              "flex-1 sm:flex-none px-4 sm:px-6 py-3 rounded-xl text-xs sm:text-[10px] font-black uppercase tracking-widest transition-all flex items-center justify-center gap-2",
               subTab === 'add' ? "bg-lobo-secondary text-lobo-dark shadow-xl" : "text-zinc-500 hover:text-zinc-800"
             )}
           >
@@ -270,7 +270,7 @@ export const InventoryTab: React.FC = () => {
                       </button>
                       <button 
                         onClick={() => handleDelete(p.id)}
-                        className="w-10 h-10 flex items-center justify-center rounded-xl bg-red-50 text-red-500 hover:bg-red-500 hover:text-white transition-all"
+                        className="w-11 h-11 md:w-10 md:h-10 flex items-center justify-center rounded-xl bg-red-50 text-red-500 hover:bg-red-500 hover:text-white transition-all"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -303,22 +303,22 @@ export const InventoryTab: React.FC = () => {
             Voltar para Listagem
           </button>
 
-          <form onSubmit={handleSave} className="bg-white border border-zinc-200 rounded-[3rem] p-12 shadow-sm grid grid-cols-1 lg:grid-cols-2 gap-12">
+          <form onSubmit={handleSave} className="bg-white border border-zinc-200 rounded-[2.5rem] sm:rounded-[3rem] p-5 sm:p-12 shadow-sm grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12">
             <div className="space-y-8">
                <div className="space-y-4">
                   <h3 className="text-2xl font-black text-zinc-900 tracking-tight uppercase">Definições Básicas</h3>
                   <div className="space-y-6">
                      <div>
                         <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-2 block">Nome Comercial do Produto</label>
-                        <input className="w-full bg-zinc-100 border-none rounded-2xl p-5 text-sm font-bold focus:ring-2 focus:ring-lobo-primary outline-none transition-all" value={name} onChange={e => setName(e.target.value)} required placeholder="Ex: CAMISA JOGOS 2026" />
+                        <input className="w-full bg-zinc-100 border-none rounded-2xl p-4 sm:p-5 text-sm font-bold focus:ring-2 focus:ring-lobo-primary outline-none transition-all" value={name} onChange={e => setName(e.target.value)} required placeholder="Ex: CAMISA JOGOS 2026" />
                      </div>
                      
-                     <div className="grid grid-cols-2 gap-4">
+                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                            <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-2 block">Tamanho / Grade</label>
                            <div className="relative">
                               <select 
-                                 className="w-full bg-zinc-100 appearance-none border-none rounded-2xl p-5 text-sm font-bold focus:ring-2 focus:ring-lobo-primary outline-none transition-all"
+                                 className="w-full bg-zinc-100 appearance-none border-none rounded-2xl p-4 sm:p-5 text-sm font-bold focus:ring-2 focus:ring-lobo-primary outline-none transition-all"
                                  value={size}
                                  onChange={e => setSize(e.target.value)}
                               >
@@ -329,7 +329,7 @@ export const InventoryTab: React.FC = () => {
                         </div>
                         <div>
                            <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-2 block">Quantidade em Lote</label>
-                           <input type="number" className="w-full bg-zinc-100 border-none rounded-2xl p-5 text-sm font-bold focus:ring-2 focus:ring-lobo-primary outline-none transition-all" value={qty} onChange={e => setQty(e.target.value)} required placeholder="0" />
+                           <input type="number" className="w-full bg-zinc-100 border-none rounded-2xl p-4 sm:p-5 text-sm font-bold focus:ring-2 focus:ring-lobo-primary outline-none transition-all" value={qty} onChange={e => setQty(e.target.value)} required placeholder="0" />
                         </div>
                      </div>
                   </div>
@@ -337,15 +337,15 @@ export const InventoryTab: React.FC = () => {
 
                <div className="space-y-4">
                   <h3 className="text-2xl font-black text-zinc-900 tracking-tight uppercase">Tabela de Preços</h3>
-                  <div className="grid grid-cols-2 gap-4">
-                     <div className="bg-emerald-50 p-6 rounded-[2rem] border border-emerald-100">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                     <div className="bg-emerald-50 p-5 sm:p-6 rounded-[2rem] border border-emerald-100">
                         <label className="text-[10px] font-black text-emerald-600 uppercase tracking-widest mb-2 block">Preço Sócio Lobo</label>
                         <div className="flex items-center gap-2">
                            <span className="text-sm font-black text-emerald-600">R$</span>
                            <input type="number" step="0.01" className="bg-transparent border-none p-0 text-xl font-black text-emerald-700 outline-none w-full" value={priceMember} onChange={e => setPriceMember(e.target.value)} required placeholder="0,00" />
                         </div>
                      </div>
-                     <div className="bg-zinc-50 p-6 rounded-[2rem] border border-zinc-100">
+                     <div className="bg-zinc-50 p-5 sm:p-6 rounded-[2rem] border border-zinc-100">
                         <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-2 block">Preço Não Sócio</label>
                         <div className="flex items-center gap-2">
                            <span className="text-sm font-black text-zinc-400">R$</span>

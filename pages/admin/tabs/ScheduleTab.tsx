@@ -237,73 +237,77 @@ export const ScheduleTab: React.FC = () => {
     const monthKey = format(monthDate, 'yyyy-MM');
 
     return (
-      <div key={`calendar-${monthKey}`} className="bg-white rounded-[2.5rem] border border-zinc-100 shadow-sm p-8 overflow-hidden group hover:shadow-xl hover:shadow-black/5 transition-all duration-500">
-        <div className="flex items-center justify-between mb-8">
+      <div key={`calendar-${monthKey}`} className="bg-white rounded-[2rem] md:rounded-[2.5rem] border border-zinc-100 shadow-sm p-4 md:p-8 overflow-hidden group hover:shadow-xl hover:shadow-black/5 transition-all duration-500">
+        <div className="flex items-center justify-between mb-6 md:mb-8">
           <h3 className="text-sm font-black uppercase tracking-[0.2em] text-zinc-900 group-hover:text-lobo-secondary transition-colors">
             {format(monthDate, 'MMMM yyyy', { locale: ptBR })}
           </h3>
         </div>
 
-        <div className="grid grid-cols-7 gap-1 mb-4">
-          {weekdays.map((d, idx) => (
-            <div key={`weekday-${monthKey}-${idx}`} className="text-center text-[10px] font-black text-zinc-300 py-2">
-              {d}
+        <div className="overflow-x-auto custom-scrollbar -mx-1 px-1">
+          <div className="min-w-[540px] md:min-w-0">
+            <div className="grid grid-cols-7 gap-1 mb-4">
+              {weekdays.map((d, idx) => (
+                <div key={`weekday-${monthKey}-${idx}`} className="text-center text-[10px] font-black text-zinc-300 py-2">
+                  {d}
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
 
-        <div className="grid grid-cols-7 gap-px bg-zinc-50 rounded-2xl overflow-hidden border border-zinc-50">
-          {days.map((day, idx) => {
-            if (!day) return <div key={`empty-${monthKey}-${idx}`} className="bg-white aspect-square" />;
-            
-            const dayEvents = events.filter(e => isSameDay(new Date(e.date), day));
-            const isToday = isSameDay(day, today);
-            const isSelectedMonth = isSameMonth(day, monthDate);
-            const dayKey = `day-${monthKey}-${day.getDate()}`;
-
-            return (
-              <div 
-                key={dayKey} 
-                className={cn(
-                  "bg-white min-h-[80px] p-2 flex flex-col items-stretch justify-start relative group/day transition-colors border-r border-b border-zinc-50 last:border-r-0",
-                  !isSelectedMonth && "opacity-20 pointer-events-none"
-                )}
-              >
-                <div className="flex justify-between items-center mb-1">
-                  <span className={cn(
-                    "text-[10px] font-bold w-5 h-5 flex items-center justify-center rounded-lg transition-all",
-                    isToday ? "bg-lobo-secondary text-white shadow-lg shadow-lobo-secondary/30" : "text-zinc-400 group-hover/day:text-zinc-900"
-                  )}>
-                    {day.getDate()}
-                  </span>
-                </div>
+            <div className="grid grid-cols-7 gap-px bg-zinc-50 rounded-2xl overflow-hidden border border-zinc-50">
+              {days.map((day, idx) => {
+                if (!day) return <div key={`empty-${monthKey}-${idx}`} className="bg-white aspect-square" />;
                 
-                <div className="flex flex-col gap-0.5 w-full overflow-hidden">
-                  {dayEvents.slice(0, 6).map((e, dotIdx) => (
-                    <button 
-                      key={`dot-${e.id}-${dotIdx}`} 
-                      onClick={(ev) => {
-                        ev.stopPropagation();
-                        setConfirmDelete({ id: e.id, title: e.title });
-                      }}
-                      className={cn(
-                        "text-[9px] font-black uppercase truncate px-2 py-1 rounded-md text-white w-full text-left hover:brightness-110 transition-all active:scale-[0.98] shadow-sm"
-                      )}
-                      style={{ backgroundColor: getCategoryColor(e.category, config) }}
-                      title={`${e.title} (Clique para opções)`}
-                    >
-                      {e.title}
-                    </button>
-                  ))}
-                  {dayEvents.length > 6 && (
-                    <div className="text-[7px] font-black text-center text-zinc-300 uppercase pt-0.5">
-                      +{dayEvents.length - 6} mais
+                const dayEvents = events.filter(e => isSameDay(new Date(e.date), day));
+                const isToday = isSameDay(day, today);
+                const isSelectedMonth = isSameMonth(day, monthDate);
+                const dayKey = `day-${monthKey}-${day.getDate()}`;
+
+                return (
+                  <div 
+                    key={dayKey} 
+                    className={cn(
+                      "bg-white min-h-[80px] p-2 flex flex-col items-stretch justify-start relative group/day transition-colors border-r border-b border-zinc-50 last:border-r-0",
+                      !isSelectedMonth && "opacity-20 pointer-events-none"
+                    )}
+                  >
+                    <div className="flex justify-between items-center mb-1">
+                      <span className={cn(
+                        "text-[10px] font-bold w-6 h-6 md:w-5 md:h-5 flex items-center justify-center rounded-lg transition-all",
+                        isToday ? "bg-lobo-secondary text-white shadow-lg shadow-lobo-secondary/30" : "text-zinc-400 group-hover/day:text-zinc-900"
+                      )}>
+                        {day.getDate()}
+                      </span>
                     </div>
-                  )}
-                </div>
-              </div>
-            );
-          })}
+                    
+                    <div className="flex flex-col gap-1 md:gap-0.5 w-full overflow-hidden">
+                      {dayEvents.slice(0, 6).map((e, dotIdx) => (
+                        <button 
+                          key={`dot-${e.id}-${dotIdx}`} 
+                          onClick={(ev) => {
+                            ev.stopPropagation();
+                            setConfirmDelete({ id: e.id, title: e.title });
+                          }}
+                          className={cn(
+                            "text-[9px] font-black uppercase truncate px-2 py-2 md:py-1 rounded-md text-white w-full text-left flex items-center hover:brightness-110 transition-all active:scale-[0.98] shadow-sm"
+                          )}
+                          style={{ backgroundColor: getCategoryColor(e.category, config) }}
+                          title={`${e.title} (Clique para opções)`}
+                        >
+                          <span className="truncate">{e.title}</span>
+                        </button>
+                      ))}
+                      {dayEvents.length > 6 && (
+                        <div className="text-[7px] font-black text-center text-zinc-300 uppercase pt-0.5">
+                          +{dayEvents.length - 6} mais
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -312,7 +316,7 @@ export const ScheduleTab: React.FC = () => {
   return (
     <div className="space-y-10 pb-20">
       {/* Settings Section */}
-      <div className="bg-white rounded-[2.5rem] border border-zinc-100 shadow-sm p-8 relative overflow-hidden group">
+      <div className="bg-white rounded-[2rem] md:rounded-[2.5rem] border border-zinc-100 shadow-sm p-5 md:p-8 relative overflow-hidden group">
         <div className="absolute top-0 right-0 p-8 opacity-[0.03]">
           <Bell className="w-24 h-24 text-lobo-primary" />
         </div>
@@ -352,18 +356,18 @@ export const ScheduleTab: React.FC = () => {
 
       {/* Header Section */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="flex items-center gap-6">
-          <div className="w-16 h-16 rounded-[2rem] bg-indigo-500 flex items-center justify-center text-white shadow-xl shadow-indigo-500/20">
-            <CalendarIcon className="w-8 h-8" />
+        <div className="flex items-center gap-4 sm:gap-6">
+          <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl sm:rounded-[2rem] bg-indigo-500 flex items-center justify-center text-white shadow-xl shadow-indigo-500/20 shrink-0">
+            <CalendarIcon className="w-6 h-6 sm:w-8 sm:h-8" />
           </div>
-          <div>
-            <h1 className="text-4xl font-black text-zinc-900 tracking-tighter uppercase leading-none">Cronograma da Gestão</h1>
-            <p className="text-[10px] text-zinc-400 font-bold uppercase tracking-[0.3em] mt-3 italic">Planejamento Estratégico da Atlética Lobo</p>
+          <div className="min-w-0">
+            <h1 className="text-2xl sm:text-4xl font-black text-zinc-900 tracking-tighter uppercase leading-none">Cronograma da Gestão</h1>
+            <p className="text-[10px] text-zinc-400 font-bold uppercase tracking-[0.2em] sm:tracking-[0.3em] mt-2 sm:mt-3 italic">Planejamento Estratégico da Atlética Lobo</p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="relative group">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto">
+          <div className="relative group flex-1 sm:flex-initial">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 group-focus-within:text-lobo-secondary transition-colors" />
             <input 
               type="text" 
@@ -375,7 +379,7 @@ export const ScheduleTab: React.FC = () => {
           </div>
           <button 
             onClick={() => setShowModal(true)}
-            className="flex items-center gap-3 bg-lobo-dark text-white px-8 py-4 rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-black/10 hover:scale-105 active:scale-95 transition-all"
+            className="flex items-center justify-center gap-3 bg-lobo-dark text-white px-8 py-4 rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-black/10 hover:scale-105 active:scale-95 transition-all"
           >
             <Plus className="w-4 h-4 text-lobo-secondary" />
             Novo Evento
@@ -385,12 +389,12 @@ export const ScheduleTab: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Calendar Grid */}
-        <div className="lg:col-span-9 space-y-8">
+        <div className="lg:col-span-9 min-w-0 space-y-8">
           {monthsToShow.map(m => renderCalendar(m))}
         </div>
 
         {/* Sidebar */}
-        <div className="lg:col-span-3 space-y-8">
+        <div className="lg:col-span-3 min-w-0 space-y-8">
           {/* Categories Card */}
           <div className="bg-white rounded-[2.5rem] border border-zinc-100 shadow-sm p-7">
              <div className="flex items-center justify-between mb-6 px-1">
@@ -440,7 +444,7 @@ export const ScheduleTab: React.FC = () => {
                        <button 
                         onClick={() => setConfirmDelete({ id: event.id, title: event.title })}
                         disabled={isSaving}
-                        className="opacity-60 hover:opacity-100 p-2 text-zinc-400 hover:text-red-500 transition-all active:scale-90 disabled:opacity-30"
+                        className="opacity-100 lg:opacity-60 lg:hover:opacity-100 w-11 h-11 md:w-auto md:h-auto flex items-center justify-center p-2 text-zinc-400 hover:text-red-500 transition-all active:scale-90 disabled:opacity-30"
                         title="Excluir Compromisso"
                        >
                           <Trash2 className="w-4 h-4" />
@@ -489,16 +493,16 @@ export const ScheduleTab: React.FC = () => {
               initial={{ opacity: 0, scale: 0.9, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] max-w-md bg-white rounded-[2.5rem] shadow-2xl z-[101] overflow-hidden border border-zinc-100"
+              className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100vw-2rem)] sm:w-[90%] max-w-md max-h-[90vh] overflow-y-auto bg-white rounded-[2rem] sm:rounded-[2.5rem] shadow-2xl z-[101] border border-zinc-100"
             >
-              <div className="p-8 pb-6 border-b border-zinc-100 flex items-center justify-between">
-                <h3 className="text-2xl font-black tracking-tight">Categorias</h3>
-                <button onClick={() => setShowCategoryModal(false)} className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-zinc-100 transition-colors">
+              <div className="p-5 sm:p-8 pb-5 sm:pb-6 border-b border-zinc-100 flex items-center justify-between">
+                <h3 className="text-xl sm:text-2xl font-black tracking-tight">Categorias</h3>
+                <button onClick={() => setShowCategoryModal(false)} className="w-11 h-11 md:w-8 md:h-8 flex items-center justify-center rounded-full hover:bg-zinc-100 transition-colors">
                   <X className="w-5 h-5 text-zinc-400" />
                 </button>
               </div>
 
-              <div className="p-8 space-y-6">
+              <div className="p-5 sm:p-8 space-y-6">
                 <div className="space-y-4 max-h-[30vh] overflow-y-auto pr-2 custom-scrollbar">
                   {getAllCategories(config).length === 0 ? (
                     <p className="text-zinc-500 text-sm text-center">Nenhuma categoria criada ainda.</p>
@@ -507,10 +511,10 @@ export const ScheduleTab: React.FC = () => {
                       const color = getCategoryColor(cat, config);
                       const isDefault = Object.keys(DEFAULT_CATEGORY_COLORS).includes(cat);
                       return (
-                      <div key={cat} className="flex justify-between items-center group">
-                        <div className="flex items-center gap-3">
-                          <div className="w-4 h-4 rounded-full" style={{ backgroundColor: color }} />
-                          <span className="font-bold text-sm text-zinc-700 uppercase tracking-wide">{cat}</span>
+                      <div key={cat} className="flex justify-between items-center group gap-2">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-4 h-4 rounded-full shrink-0" style={{ backgroundColor: color }} />
+                          <span className="font-bold text-sm text-zinc-700 uppercase tracking-wide truncate">{cat}</span>
                         </div>
                         <button 
                           onClick={() => {
@@ -523,7 +527,7 @@ export const ScheduleTab: React.FC = () => {
                             setConfig(newConfig);
                             saveConfig(newConfig);
                           }}
-                          className="text-red-500 text-xs font-bold uppercase tracking-wider opacity-0 group-hover:opacity-100 transition-opacity p-2 hover:bg-red-50 rounded-lg"
+                          className="text-red-500 text-xs font-bold uppercase tracking-wider opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity px-3 py-2 hover:bg-red-50 rounded-lg shrink-0"
                         >
                           Excluir
                         </button>
@@ -552,7 +556,7 @@ export const ScheduleTab: React.FC = () => {
                              key={`cat-color-${color}`}
                              onClick={() => setNewCategoryColor(color)}
                              className={cn(
-                               "w-10 h-10 rounded-full transition-all border-2",
+                               "w-11 h-11 md:w-10 md:h-10 rounded-full transition-all border-2",
                                newCategoryColor === color ? "border-zinc-900 scale-110 shadow-md" : "border-transparent hover:scale-110"
                              )}
                              style={{ backgroundColor: color }}
@@ -592,9 +596,9 @@ export const ScheduleTab: React.FC = () => {
               initial={{ opacity: 0, scale: 0.9, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-lg bg-white rounded-[3rem] shadow-2xl z-[110] overflow-hidden"
+              className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100vw-2rem)] sm:w-full max-w-lg bg-white rounded-[2rem] sm:rounded-[3rem] shadow-2xl z-[110] overflow-hidden"
             >
-              <div className="bg-lobo-dark p-8 text-white relative">
+              <div className="bg-lobo-dark p-6 sm:p-8 text-white relative">
                 <div className="absolute top-0 right-0 p-8 opacity-10">
                    <Plus className="w-20 h-20 text-lobo-primary" />
                 </div>
@@ -602,7 +606,7 @@ export const ScheduleTab: React.FC = () => {
                 <p className="text-[9px] text-lobo-primary font-bold uppercase tracking-[0.3em] mt-2 italic">Adicionar ao Cronograma Oficial</p>
               </div>
 
-              <div className="p-8 space-y-6 max-h-[70vh] overflow-y-auto custom-scrollbar">
+              <div className="p-5 sm:p-8 space-y-6 max-h-[70vh] overflow-y-auto custom-scrollbar">
                 <div className="space-y-2">
                   <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest ml-1">Título *</label>
                   <input 
@@ -628,33 +632,36 @@ export const ScheduleTab: React.FC = () => {
                   </select>
                 </div>
 
-                <div className="flex items-center gap-3 mt-4 mb-2">
-                   <button
-                      onClick={() => {
-                         const nextAllDay = !newEvent.allDay;
-                         setNewEvent({...newEvent, allDay: nextAllDay});
-                         if (nextAllDay) {
-                           setStartDateInput(startDateInput.split('T')[0]);
-                           if (endDateInput) setEndDateInput(endDateInput.split('T')[0]);
-                         } else {
-                           setStartDateInput(startDateInput.includes('T') ? startDateInput : startDateInput + 'T12:00');
-                           if (endDateInput) setEndDateInput(endDateInput.includes('T') ? endDateInput : endDateInput + 'T13:00');
-                         }
-                      }}
-                      className={cn(
-                         "w-12 h-6 rounded-full transition-colors relative",
-                         newEvent.allDay ? "bg-lobo-primary" : "bg-zinc-200"
-                      )}
-                   >
-                      <div className={cn(
-                         "absolute top-1 left-1 w-4 h-4 rounded-full bg-white transition-all",
-                         newEvent.allDay ? "translate-x-6" : "translate-x-0"
-                      )} />
-                   </button>
-                   <span className="text-sm font-medium text-zinc-900">Dia inteiro</span>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const nextAllDay = !newEvent.allDay;
+                    setNewEvent({...newEvent, allDay: nextAllDay});
+                    if (nextAllDay) {
+                      setStartDateInput(startDateInput.split('T')[0]);
+                      if (endDateInput) setEndDateInput(endDateInput.split('T')[0]);
+                    } else {
+                      setStartDateInput(startDateInput.includes('T') ? startDateInput : startDateInput + 'T12:00');
+                      if (endDateInput) setEndDateInput(endDateInput.includes('T') ? endDateInput : endDateInput + 'T13:00');
+                    }
+                  }}
+                  className="flex items-center gap-3 mt-4 mb-2 min-h-[44px] w-full text-left"
+                >
+                  <span
+                    className={cn(
+                      "w-12 h-6 rounded-full transition-colors relative shrink-0",
+                      newEvent.allDay ? "bg-lobo-primary" : "bg-zinc-200"
+                    )}
+                  >
+                    <span className={cn(
+                      "block absolute top-1 left-1 w-4 h-4 rounded-full bg-white transition-all",
+                      newEvent.allDay ? "translate-x-6" : "translate-x-0"
+                    )} />
+                  </span>
+                  <span className="text-sm font-medium text-zinc-900">Dia inteiro</span>
+                </button>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest ml-1">Início *</label>
                     <input 
@@ -732,7 +739,7 @@ export const ScheduleTab: React.FC = () => {
               initial={{ opacity: 0, scale: 0.9, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-sm bg-white rounded-[2.5rem] shadow-2xl z-[160] overflow-hidden p-10 text-center"
+              className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100vw-2rem)] sm:w-full max-w-sm bg-white rounded-[2rem] sm:rounded-[2.5rem] shadow-2xl z-[160] overflow-hidden p-6 sm:p-10 text-center"
             >
               <div className="w-20 h-20 bg-red-50 rounded-3xl flex items-center justify-center text-red-500 mx-auto mb-6">
                 <Trash2 className="w-10 h-10" />

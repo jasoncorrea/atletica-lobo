@@ -387,7 +387,7 @@ export const DashboardTab: React.FC<Props> = ({ activeComp }) => {
       {/* Header Overview */}
       <section className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div className="space-y-2">
-          <h2 className="text-4xl font-black text-lobo-dark tracking-tighter uppercase leading-none">Visão Central</h2>
+          <h2 className="text-3xl md:text-4xl font-black text-lobo-dark tracking-tighter uppercase leading-none">Visão Central</h2>
           <p className="text-sm font-bold text-zinc-400 uppercase tracking-widest leading-none">Inteligência Operacional Atlética Lobo</p>
         </div>
         <div className="flex items-center gap-4 flex-wrap">
@@ -545,16 +545,20 @@ export const DashboardTab: React.FC<Props> = ({ activeComp }) => {
                         type="button"
                         onClick={() => handleToggleTaskCompleted(task)}
                         aria-label={task.completed ? 'Marcar tarefa como pendente' : 'Concluir tarefa'}
-                        className={cn(
-                          "mt-0.5 w-6 h-6 rounded-lg flex items-center justify-center shrink-0 transition-all active:scale-95",
-                          task.completed
-                            ? "bg-emerald-500 text-white"
-                            : overdue
-                              ? "bg-white border-2 border-red-400 text-transparent hover:border-red-600"
-                              : "bg-white border-2 border-zinc-300 text-transparent hover:border-lobo-primary"
-                        )}
+                        className="w-11 h-11 -ml-2 -mt-2 md:ml-0 md:mt-0.5 md:w-6 md:h-6 flex items-center justify-center shrink-0 transition-all active:scale-95"
                       >
-                        {task.completed ? <CheckSquare className="w-4 h-4" /> : <Square className="w-3.5 h-3.5 opacity-0" />}
+                        <span
+                          className={cn(
+                            "w-6 h-6 rounded-lg flex items-center justify-center transition-all",
+                            task.completed
+                              ? "bg-emerald-500 text-white"
+                              : overdue
+                                ? "bg-white border-2 border-red-400 text-transparent hover:border-red-600"
+                                : "bg-white border-2 border-zinc-300 text-transparent hover:border-lobo-primary"
+                          )}
+                        >
+                          {task.completed ? <CheckSquare className="w-4 h-4" /> : <Square className="w-3.5 h-3.5 opacity-0" />}
+                        </span>
                       </button>
 
                       <div className="min-w-0 flex-1">
@@ -611,17 +615,17 @@ export const DashboardTab: React.FC<Props> = ({ activeComp }) => {
                         type="button"
                         onClick={() => openEditTaskModal(task)}
                         aria-label={`Editar tarefa ${task.title}`}
-                        className="p-2 rounded-xl bg-white border border-zinc-200 text-zinc-500 hover:text-lobo-primary hover:border-lobo-primary/40 active:scale-95 transition-all"
+                        className="w-11 h-11 md:w-auto md:h-auto flex items-center justify-center p-2 rounded-xl bg-white border border-zinc-200 text-zinc-500 hover:text-lobo-primary hover:border-lobo-primary/40 active:scale-95 transition-all"
                       >
-                        <Pencil className="w-3.5 h-3.5" />
+                        <Pencil className="w-4 h-4 md:w-3.5 md:h-3.5" />
                       </button>
                       <button
                         type="button"
                         onClick={() => setTaskToDelete(task)}
                         aria-label={`Apagar tarefa ${task.title}`}
-                        className="p-2 rounded-xl bg-white border border-zinc-200 text-zinc-500 hover:text-red-600 hover:border-red-200 hover:bg-red-50 active:scale-95 transition-all"
+                        className="w-11 h-11 md:w-auto md:h-auto flex items-center justify-center p-2 rounded-xl bg-white border border-zinc-200 text-zinc-500 hover:text-red-600 hover:border-red-200 hover:bg-red-50 active:scale-95 transition-all"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-4 h-4 md:w-3.5 md:h-3.5" />
                       </button>
                     </div>
                   </div>
@@ -830,7 +834,7 @@ export const DashboardTab: React.FC<Props> = ({ activeComp }) => {
 
       {/* Distribution & Lists */}
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <div className="bg-lobo-dark rounded-[3rem] p-10 text-white shadow-2xl relative overflow-hidden">
+        <div className="bg-lobo-dark rounded-[2rem] sm:rounded-[3rem] p-6 sm:p-10 text-white shadow-2xl relative overflow-hidden">
           <div className="relative z-10">
             <h3 className="text-xl font-black uppercase tracking-tight mb-8">Saúde Social</h3>
             <div className="space-y-6">
@@ -863,7 +867,7 @@ export const DashboardTab: React.FC<Props> = ({ activeComp }) => {
           <Zap className="absolute -right-10 -bottom-10 w-48 h-48 opacity-[0.03] text-lobo-primary rotate-12" />
         </div>
 
-        <div className="bg-white border border-zinc-100 rounded-[3rem] p-8 shadow-sm">
+        <div className="bg-white border border-zinc-100 rounded-[2rem] sm:rounded-[3rem] p-6 sm:p-8 shadow-sm">
           <h3 className="text-xs font-black text-lobo-secondary uppercase tracking-widest mb-6 flex items-center gap-2">
             <Activity className="w-4 h-4 text-lobo-primary" />
             Próximas Competições
@@ -893,7 +897,7 @@ export const DashboardTab: React.FC<Props> = ({ activeComp }) => {
       </section>
 
       {/* Featured Home Announcement Editor */}
-      <section className="bg-lobo-dark rounded-[3rem] p-10 text-white relative overflow-hidden">
+      <section className="bg-lobo-dark rounded-[2rem] sm:rounded-[3rem] p-6 sm:p-10 text-white relative overflow-hidden">
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-12">
           <div className="space-y-6">
             <div className="inline-flex items-center gap-3 px-4 py-2 bg-lobo-secondary/10 rounded-2xl text-lobo-secondary">
@@ -945,10 +949,11 @@ export const DashboardTab: React.FC<Props> = ({ activeComp }) => {
                     ) : (
                       <img src={config.homeAnnouncementMediaUrl} className="absolute inset-0 w-full h-full object-cover" />
                     )}
-                    <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
+                    <div className="absolute inset-0 bg-transparent lg:bg-black/40 flex items-start justify-end p-3 lg:items-center lg:justify-center opacity-100 lg:opacity-0 lg:hover:opacity-100 transition-opacity">
                       <button
                         onClick={() => setConfig(prev => ({ ...prev, homeAnnouncementMediaUrl: null, homeAnnouncementMediaType: null }))}
-                        className="p-3 bg-red-500 rounded-full text-white shadow-xl hover:scale-110 transition-transform"
+                        aria-label="Remover mídia"
+                        className="w-11 h-11 flex items-center justify-center p-3 bg-red-500 rounded-full text-white shadow-xl hover:scale-110 transition-transform"
                       >
                         <X className="w-5 h-5" />
                       </button>
@@ -1025,7 +1030,7 @@ export const DashboardTab: React.FC<Props> = ({ activeComp }) => {
                 <button
                   type="button"
                   onClick={() => !isSubmittingTask && setTaskModalOpen(false)}
-                  className="p-2 rounded-xl bg-zinc-100 text-zinc-500 hover:bg-zinc-200 transition-colors"
+                  className="w-11 h-11 md:w-auto md:h-auto flex items-center justify-center p-2 rounded-xl bg-zinc-100 text-zinc-500 hover:bg-zinc-200 transition-colors"
                   aria-label="Fechar modal"
                 >
                   <X className="w-4 h-4" />
