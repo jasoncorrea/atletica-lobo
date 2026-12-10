@@ -255,19 +255,6 @@ export const startListener = (colName: string) => {
   
   const unsub = onSnapshot(collection(db, colName), (snapshot) => {
     const cloudData = snapshot.docs.map(d => ({ ...(d.data() as any), id: d.id }));
-    const localData = (currentDb as any)[colName];
-    
-    // Protect local data: If cloud is completely empty but local has data, upload local data!
-    if (cloudData.length === 0 && Array.isArray(localData) && localData.length > 0) {
-      if (!quotaExceeded) {
-        const batch = writeBatch(db);
-        localData.forEach(item => {
-          if (item && item.id) batch.set(doc(db, colName, item.id.toString()), item);
-        });
-        batch.commit().catch(e => console.error("Auto-sync empty cloud failed", e));
-      }
-      return; // Keep local data intact!
-    }
     
     // Always trust cloud over local to keep multiple devices in sync
     if (colName === 'scoreRules') {
@@ -734,9 +721,21 @@ export const calculateLeaderboard = (competitionId: string): LeaderboardEntry[] 
     }
   });
 
-  return Object.values(athleticsMap)
-    .sort((a, b) => b.totalPoints - a.totalPoints || a.penalties - b.penalties)
-    .map((entry, index) => ({ ...entry, position: index + 1 }));
+  const sorted = Object.values(athleticsMap).sort(
+    (a, b) => b.totalPoints - a.totalPoints || a.penalties - b.penalties || a.name.localeCompare(b.name)
+  );
+
+  let currentPosition = 1;
+  return sorted.map((entry, index) => {
+    if (index > 0) {
+      const prev = sorted[index - 1];
+      const isTied = entry.totalPoints === prev.totalPoints && entry.penalties === prev.penalties;
+      if (!isTied) {
+        currentPosition = index + 1;
+      }
+    }
+    return { ...entry, position: currentPosition };
+  });
 };
 
 export const handleImageUpload = async (file: File): Promise<string> => {

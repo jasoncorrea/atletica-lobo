@@ -26,7 +26,7 @@ export const PublicDashboard: React.FC = () => {
   const isAdmin = !!auth.currentUser;
 
   useEffect(() => {
-    const collections = ['competitions', 'athletics', 'results', 'penalties', 'scoreRules', 'products', 'plannerEvents'];
+    const collections = ['competitions', 'athletics', 'modalities', 'results', 'penalties', 'scoreRules', 'products', 'plannerEvents'];
     collections.forEach(startListener);
     return () => collections.forEach(stopListener);
   }, []);
