@@ -20,7 +20,9 @@ import {
   PieChart as PieIcon,
   Zap,
   Copy,
-  Check
+  Check,
+  AlertTriangle,
+  X
 } from 'lucide-react';
 import { cn } from '../../../lib/utils';
 import { 
@@ -47,6 +49,15 @@ export const MarketingTab: React.FC = () => {
   // Post Form
   const [postTitle, setPostTitle] = useState('');
   const [postLink, setPostLink] = useState('');
+
+  // Delete Confirmation Modal
+  const [confirmDelete, setConfirmDelete] = useState<
+    | { type: 'member'; item: ShareMember; linkedRecordIds: string[] }
+    | { type: 'post'; item: SharePost; linkedRecordIds: string[] }
+    | null
+  >(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const load = () => {
     const db = getDb();
@@ -117,16 +128,85 @@ export const MarketingTab: React.FC = () => {
     load();
   };
 
-  const removeMember = async (id: string) => {
-    // Removed confirm as it can be unreliable in iframes
-    await deleteItem('shareMembers', id);
-    load();
+  const requestRemoveMember = (member: ShareMember) => {
+    const allRecords = Array.from(
+      new Map([...(getDb().shareRecords || []), ...records].map(r => [r.id, r])).values()
+    );
+    const linkedRecordIds = allRecords
+      .filter(r => r.memberId === member.id || r.id.startsWith(`${member.id}_`))
+      .map(r => r.id);
+    setDeleteError(null);
+    setConfirmDelete({ type: 'member', item: member, linkedRecordIds });
   };
 
-  const removePost = async (id: string) => {
-    // Removed confirm as it can be unreliable in iframes
-    await deleteItem('sharePosts', id);
-    load();
+  const requestRemovePost = (post: SharePost) => {
+    const allRecords = Array.from(
+      new Map([...(getDb().shareRecords || []), ...records].map(r => [r.id, r])).values()
+    );
+    const linkedRecordIds = allRecords
+      .filter(r => r.postId === post.id || r.id.endsWith(`_${post.id}`))
+      .map(r => r.id);
+    setDeleteError(null);
+    setConfirmDelete({ type: 'post', item: post, linkedRecordIds });
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!confirmDelete) return;
+    setIsDeleting(true);
+    setDeleteError(null);
+
+    try {
+      const allRecords = Array.from(
+        new Map([...(getDb().shareRecords || []), ...records].map(r => [r.id, r])).values()
+      );
+
+      if (confirmDelete.type === 'member') {
+        const memberId = confirmDelete.item.id;
+        const linkedIds = Array.from(
+          new Set([
+            ...confirmDelete.linkedRecordIds,
+            ...allRecords
+              .filter(r => r.memberId === memberId || r.id.startsWith(`${memberId}_`))
+              .map(r => r.id),
+          ])
+        );
+        await Promise.all([
+          deleteItem('shareMembers', memberId),
+          ...linkedIds.map(id => deleteItem('shareRecords', id)),
+        ]);
+      } else {
+        const postId = confirmDelete.item.id;
+        const linkedIds = Array.from(
+          new Set([
+            ...confirmDelete.linkedRecordIds,
+            ...allRecords
+              .filter(r => r.postId === postId || r.id.endsWith(`_${postId}`))
+              .map(r => r.id),
+          ])
+        );
+        await Promise.all([
+          deleteItem('sharePosts', postId),
+          ...linkedIds.map(id => deleteItem('shareRecords', id)),
+        ]);
+      }
+
+      setConfirmDelete(null);
+      load();
+    } catch (err: any) {
+      let msg = 'Erro ao excluir no Firestore. Tente novamente.';
+      if (err?.message) {
+        try {
+          const parsed = JSON.parse(err.message);
+          msg = parsed?.error ? `Erro ao excluir no Firestore: ${parsed.error}` : `Erro ao excluir no Firestore: ${err.message}`;
+        } catch {
+          msg = `Erro ao excluir no Firestore: ${err.message}`;
+        }
+      }
+      setDeleteError(msg);
+      load();
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   const toggleShare = async (memberId: string, postId: string) => {
@@ -357,8 +437,11 @@ export const MarketingTab: React.FC = () => {
                         <span className="text-xs font-black text-zinc-800 uppercase tracking-tighter">{m.name}</span>
                       </div>
                       <button 
-                        onClick={() => removeMember(m.id)}
-                        className="w-10 h-10 flex items-center justify-center text-zinc-200 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all opacity-0 group-hover:opacity-100"
+                        type="button"
+                        onClick={() => requestRemoveMember(m)}
+                        aria-label={`Excluir membro ${m.name}`}
+                        title="Excluir membro"
+                        className="w-10 h-10 shrink-0 flex items-center justify-center text-zinc-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all active:scale-95"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -436,8 +519,11 @@ export const MarketingTab: React.FC = () => {
                         )}
                       </div>
                       <button 
-                        onClick={() => removePost(p.id)}
-                        className="w-10 h-10 flex items-center justify-center text-zinc-200 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all opacity-0 group-hover:opacity-100"
+                        type="button"
+                        onClick={() => requestRemovePost(p)}
+                        aria-label={`Excluir publicação ${p.title}`}
+                        title="Excluir publicação"
+                        className="w-10 h-10 shrink-0 flex items-center justify-center text-zinc-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all active:scale-95"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -501,6 +587,100 @@ export const MarketingTab: React.FC = () => {
           </div>
         </section>
       )}
+      {/* Modal de Confirmação de Exclusão */}
+      <AnimatePresence>
+        {confirmDelete && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => !isDeleting && setConfirmDelete(null)}
+              className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100]"
+            />
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.9, y: 20 }}
+              className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] max-w-sm bg-white rounded-[2.5rem] shadow-2xl z-[101] overflow-hidden border border-zinc-100"
+            >
+              <div className="p-8 pb-4 flex items-center justify-between border-b border-zinc-50">
+                <div className="flex items-center space-x-3 text-red-500">
+                  <div className="p-2.5 bg-red-50 rounded-2xl">
+                    <AlertTriangle className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-black tracking-tight text-zinc-900 leading-none">
+                      {confirmDelete.type === 'member' ? 'Excluir Membro' : 'Excluir Publicação'}
+                    </h3>
+                    <span className="text-[10px] font-black uppercase text-zinc-400 tracking-wider">
+                      Ação Irreversível
+                    </span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  disabled={isDeleting}
+                  onClick={() => setConfirmDelete(null)}
+                  className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-zinc-100 transition-colors disabled:opacity-50"
+                >
+                  <X className="w-5 h-5 text-zinc-400" />
+                </button>
+              </div>
+
+              <div className="p-8 space-y-6">
+                <p className="text-zinc-500 text-xs font-semibold leading-relaxed">
+                  {confirmDelete.type === 'member' ? (
+                    <>
+                      Tem certeza que deseja excluir o membro{' '}
+                      <span className="font-black text-zinc-900 uppercase">
+                        {confirmDelete.item.name}
+                      </span>
+                      ? Todos os compartilhamentos vinculados a ele também serão removidos.
+                    </>
+                  ) : (
+                    <>
+                      Tem certeza que deseja excluir a publicação{' '}
+                      <span className="font-black text-zinc-900 uppercase">
+                        {confirmDelete.item.title}
+                      </span>
+                      ? Todos os compartilhamentos vinculados a ela também serão removidos.
+                    </>
+                  )}
+                </p>
+
+                {deleteError && (
+                  <div className="bg-red-50 border border-red-100 rounded-2xl p-4 flex items-start gap-3">
+                    <AlertTriangle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
+                    <span className="text-xs font-bold text-red-700 leading-snug">
+                      {deleteError}
+                    </span>
+                  </div>
+                )}
+
+                <div className="flex gap-3">
+                  <button
+                    type="button"
+                    disabled={isDeleting}
+                    onClick={() => setConfirmDelete(null)}
+                    className="flex-1 py-3.5 bg-zinc-100 text-zinc-600 font-bold text-xs uppercase tracking-widest rounded-2xl hover:bg-zinc-200 active:scale-95 transition-all text-center disabled:opacity-50"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isDeleting}
+                    onClick={handleConfirmDelete}
+                    className="flex-1 py-3.5 bg-red-600 hover:bg-red-700 text-white font-black text-xs uppercase tracking-widest rounded-2xl active:scale-95 transition-all text-center shadow-lg shadow-red-600/20 disabled:opacity-60"
+                  >
+                    {isDeleting ? 'Excluindo...' : 'Confirmar'}
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
     </div>
   );
 };
