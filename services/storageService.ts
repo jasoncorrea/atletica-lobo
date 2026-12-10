@@ -40,7 +40,7 @@ const getFinalConfig = () => {
     messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID || firebaseConfig.messagingSenderId,
     appId: env.VITE_FIREBASE_APP_ID || env.ID_DO_APLICATIVO_VITE_FIREBASE || firebaseConfig.appId,
     // Always use firebaseConfig's DB ID if available to override stale env vars
-    firestoreDatabaseId: firebaseConfig.firestoreDatabaseId || env.VITE_FIREBASE_DATABASE_ID || env.ID_DO_BANCO_DE_DADOS_VITE_FIREBASE || '(default)'
+    firestoreDatabaseId: (firebaseConfig as Record<string, string | undefined>).firestoreDatabaseId || env.VITE_FIREBASE_DATABASE_ID || env.ID_DO_BANCO_DE_DADOS_VITE_FIREBASE || '(default)'
   };
 };
 

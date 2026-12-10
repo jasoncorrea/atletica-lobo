@@ -17,6 +17,8 @@ import { MarketingTab } from './tabs/MarketingTab';
 import { SociosTab } from './tabs/SociosTab';
 import { ScheduleTab } from './tabs/ScheduleTab';
 import { SecretariaTab } from './tabs/SecretariaTab';
+import { DriveTab, LOBO_DRIVE_FOLDERS } from './tabs/DriveTab';
+import { logoutGoogleDrive } from '../../services/googleDriveService';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Trophy, 
@@ -58,16 +60,26 @@ export const AdminDashboard: React.FC = () => {
   const [role, setRole] = useState<Role>('DIRETORIA');
   const [config, setConfig] = useState<AppConfig>(getConfig());
   const [showDriveLinks, setShowDriveLinks] = useState(false);
+  const [selectedDriveFolder, setSelectedDriveFolder] = useState<{ id: string; name: string } | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  const driveFolders = [
-    { name: 'Geral (Minha Unidade)', icon: FolderOpen, color: 'text-zinc-600', bg: 'bg-zinc-100', link: 'https://drive.google.com/drive/folders/1zs49o7pf-xjI4RfhnGpqf4UGXcEEAYRL?usp=sharing' },
-    { name: 'Marketing / Comunicação', icon: Megaphone, color: 'text-lobo-primary', bg: 'bg-lobo-light', link: 'https://drive.google.com/drive/folders/1ktlXSzMT-ZdgNA3b3onIlBeLQyM4KbPd?usp=sharing' },
-    { name: 'Produtos / Comercial', icon: Tag, color: 'text-emerald-500', bg: 'bg-emerald-50', link: 'https://drive.google.com/drive/folders/1yKJq2iMJx6htQlFT3-k3c-UGXQFhbUW1?usp=sharing' },
-    { name: 'Diretoria de Esportes', icon: Gamepad, color: 'text-blue-500', bg: 'bg-blue-50', link: 'https://drive.google.com/drive/folders/1e8ye8kdNDrx6Nq2WbZLwOBbl99nWjW0t?usp=sharing' },
-    { name: 'Secretaria / Atas', icon: History, color: 'text-purple-500', bg: 'bg-purple-50', link: 'https://drive.google.com/drive/folders/1P8WuOtIXnhFNi2ixVHTvs1KMSwol_FMM?usp=sharing' },
-    { name: 'Fotos / Cobertura', icon: Camera, color: 'text-pink-500', bg: 'bg-pink-50', link: 'https://drive.google.com/drive/folders/1-wCB-5XloAGaP6gB666et0rqJtRnvsCw?usp=sharing' },
-  ];
+  const driveFolders = LOBO_DRIVE_FOLDERS;
+
+  const openDriveInApp = (folder?: { id: string; name: string }) => {
+    setSelectedDriveFolder(folder || null);
+    setActiveTab('drive');
+    setShowDriveLinks(false);
+  };
+
+  const handleAdminLogout = async () => {
+    localStorage.removeItem('lobo_auth');
+    try {
+      await logoutGoogleDrive(false);
+    } catch {
+      // ignore logout error
+    }
+    navigate('/login');
+  };
 
   useEffect(() => {
     const collections = ['competitions']; // Admin always needs competitions list
@@ -158,6 +170,7 @@ export const AdminDashboard: React.FC = () => {
     { id: 'birthdays', label: 'Aniversariantes', icon: Cake, color: 'bg-pink-500' },
     { id: 'inventory', label: 'Estoque', icon: Package, color: 'bg-lobo-primary' },
     { id: 'marketing', label: 'Marketing', icon: Share2, color: 'bg-cyan-500' },
+    { id: 'drive', label: 'Google Drive', icon: Cloud, color: 'bg-blue-500' },
     { id: 'settings', label: 'Configurações', icon: Settings, color: 'bg-zinc-500' }
   ];
 
@@ -263,7 +276,7 @@ export const AdminDashboard: React.FC = () => {
 
               <div className="p-6 border-t border-white/5">
                 <button 
-                  onClick={() => { localStorage.removeItem('lobo_auth'); navigate('/login'); }}
+                  onClick={handleAdminLogout}
                   className="w-full h-14 rounded-2xl border border-white/10 text-white/40 font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-3 hover:bg-red-500 hover:text-white transition-all"
                 >
                   <ShieldCheck className="w-4 h-4" />
@@ -387,7 +400,7 @@ export const AdminDashboard: React.FC = () => {
 
         <div className="p-6 space-y-2">
           <button 
-            onClick={() => { localStorage.removeItem('lobo_auth'); navigate('/login'); }}
+            onClick={handleAdminLogout}
             className="w-full flex items-center gap-3 px-4 py-4 rounded-2xl bg-white/5 text-white/40 hover:text-white hover:bg-red-500 transition-all group"
           >
             <ShieldCheck className="w-5 h-5 shrink-0" />
@@ -461,20 +474,45 @@ export const AdminDashboard: React.FC = () => {
                        exit={{ opacity: 0, scale: 0.95, y: 10 }}
                        className="absolute right-0 mt-3 w-72 bg-white rounded-[2rem] shadow-2xl border border-zinc-100 overflow-hidden z-50 p-2"
                      >
-                       <div className="px-5 py-4 border-b border-zinc-50">
-                         <p className="text-[9px] font-black text-zinc-400 uppercase tracking-[0.2em] leading-none mb-1">Drive</p>
-                         <h4 className="text-xs font-black text-zinc-900 uppercase">Acesso Rápido</h4>
+                       <div className="px-5 py-4 border-b border-zinc-50 flex items-center justify-between">
+                         <div>
+                           <p className="text-[9px] font-black text-zinc-400 uppercase tracking-[0.2em] leading-none mb-1">Google Drive</p>
+                           <h4 className="text-xs font-black text-zinc-900 uppercase">Acesso Rápido</h4>
+                         </div>
+                         <button
+                           type="button"
+                           onClick={() => openDriveInApp()}
+                           className="px-3 py-1.5 rounded-xl bg-lobo-primary text-white text-[9px] font-black uppercase tracking-widest hover:brightness-110 active:scale-95 transition-all"
+                         >
+                           Abrir Tudo
+                         </button>
                        </div>
                        <div className="p-2 space-y-1">
-                         {driveFolders.map((folder, i) => (
-                           <a key={i} href={folder.link} target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 p-3 rounded-2xl hover:bg-zinc-50 transition-all group">
-                             <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110", folder.bg)}>
-                               <folder.icon className={cn("w-5 h-5", folder.color)} />
-                             </div>
-                             <div className="flex-grow">
-                               <p className="text-[11px] font-black text-zinc-900 tracking-tight leading-none mb-1">{folder.name}</p>
-                             </div>
-                           </a>
+                         {driveFolders.map((folder) => (
+                           <div key={folder.id} className="flex items-center gap-2 p-2 rounded-2xl hover:bg-zinc-50 transition-all group">
+                             <button
+                               type="button"
+                               onClick={() => openDriveInApp({ id: folder.id, name: folder.name })}
+                               className="flex items-center gap-3 flex-grow text-left min-w-0 p-1 active:scale-95 transition-transform"
+                             >
+                               <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110 shrink-0", folder.bg)}>
+                                 <folder.icon className={cn("w-5 h-5", folder.color)} />
+                               </div>
+                               <div className="flex-grow min-w-0">
+                                 <p className="text-[11px] font-black text-zinc-900 tracking-tight leading-none truncate">{folder.name}</p>
+                                 <p className="text-[9px] font-bold text-zinc-400 uppercase tracking-wider mt-1">Abrir no painel</p>
+                               </div>
+                             </button>
+                             <a
+                               href={folder.link}
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               title="Abrir externamente no Google Drive"
+                               className="p-2 rounded-xl text-zinc-300 hover:text-lobo-primary hover:bg-white transition-colors shrink-0"
+                             >
+                               <ExternalLink className="w-3.5 h-3.5" />
+                             </a>
+                           </div>
                          ))}
                        </div>
                      </motion.div>
@@ -514,6 +552,12 @@ export const AdminDashboard: React.FC = () => {
               {activeTab === 'socios' && <SociosTab />}
               {activeTab === 'secretaria' && <SecretariaTab />}
               {activeTab === 'marketing' && <MarketingTab />}
+              {activeTab === 'drive' && (
+                <DriveTab
+                  initialFolder={selectedDriveFolder}
+                  onInitialFolderConsumed={() => setSelectedDriveFolder(null)}
+                />
+              )}
               {activeTab === 'settings' && <SettingsTab />}
               {activeTab === 'finance' && role === 'SUPER_ADMIN' && <FinanceTab />}
               {activeTab === 'inventory' && <InventoryTab />}
