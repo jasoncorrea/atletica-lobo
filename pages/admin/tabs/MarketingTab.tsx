@@ -83,20 +83,40 @@ export const MarketingTab: React.FC = () => {
   }, []);
 
   // Stats Calculations
+  const validMemberIds = new Set(members.map(m => m.id));
+  const validPostIds = new Set(posts.map(p => p.id));
+
+  const validPairs = new Map<string, { memberId: string; postId: string }>();
+  for (const r of records) {
+    if (r.shared === false) continue;
+    if (!r.memberId || !r.postId) continue;
+    if (!validMemberIds.has(r.memberId) || !validPostIds.has(r.postId)) continue;
+    const pairKey = JSON.stringify([r.memberId, r.postId]);
+    if (!validPairs.has(pairKey)) {
+      validPairs.set(pairKey, { memberId: r.memberId, postId: r.postId });
+    }
+  }
+  const validRecords = Array.from(validPairs.values());
+
+  const memberNameById = new Map(members.map(m => [m.id, m.name]));
+
   const memberStats = members.map(m => ({
+    id: m.id,
     name: m.name,
-    shares: records.filter(r => r.memberId === m.id).length
+    shares: validRecords.filter(r => r.memberId === m.id).length
   })).sort((a, b) => b.shares - a.shares);
 
+  const impactChartHeight = Math.max(350, memberStats.length * 44);
+
   const totalPossibleShares = members.length * posts.length;
-  const currentTotalShares = records.length;
+  const currentTotalShares = validRecords.length;
   const healthRatio = totalPossibleShares > 0 ? (currentTotalShares / totalPossibleShares) * 100 : 0;
 
   const topMember = memberStats[0]?.shares > 0 ? memberStats[0] : null;
 
   const postStats = posts.map(p => ({
     name: p.title.substring(0, 15) + (p.title.length > 15 ? '...' : ''),
-    shares: records.filter(r => r.postId === p.id).length
+    shares: validRecords.filter(r => r.postId === p.id).length
   }));
 
   const COLORS = ['#E38702', '#1e1b4b', '#ecfdf5', '#f8fafc'];
@@ -315,32 +335,36 @@ export const MarketingTab: React.FC = () => {
 
       {/* Analytics Charts */}
       {members.length > 0 && posts.length > 0 && (
-        <section className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
           <div className="bg-white p-5 sm:p-10 rounded-[2rem] sm:rounded-[3rem] border border-zinc-100 shadow-sm space-y-6 sm:space-y-8 min-w-0">
             <h3 className="text-sm font-black text-zinc-900 uppercase tracking-widest flex items-center gap-3">
               <div className="w-2 h-2 rounded-full bg-lobo-primary" />
               Ranking de Impacto Individual
             </h3>
-            <div className="h-[350px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={memberStats} layout="vertical" margin={{ left: 10 }}>
+            <div className="w-full">
+              <ResponsiveContainer width="100%" height={impactChartHeight}>
+                <BarChart data={memberStats} layout="vertical" margin={{ left: 10, right: 16, top: 8, bottom: 8 }}>
                   <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} stroke="#f8fafc" />
                   <XAxis type="number" hide />
                   <YAxis 
-                    dataKey="name" 
+                    dataKey="id" 
                     type="category" 
+                    interval={0}
                     axisLine={false} 
                     tickLine={false} 
-                    width={90}
+                    width={140}
+                    tickFormatter={(id) => memberNameById.get(String(id)) ?? String(id)}
                     tick={{ fontSize: 12, fontWeight: 900, fill: '#94a3b8' }} 
                   />
                   <Tooltip 
                     cursor={{ fill: '#f8fafc' }}
+                    labelFormatter={(id) => memberNameById.get(String(id)) ?? String(id)}
+                    formatter={(value) => [value, 'Compartilhamentos']}
                     contentStyle={{ borderRadius: '1.5rem', border: 'none', boxShadow: '0 10px 30px rgba(0,0,0,0.05)', fontWeight: 900, fontSize: '12px' }}
                   />
-                  <Bar dataKey="shares" radius={[0, 12, 12, 0]} barSize={24}>
+                  <Bar dataKey="shares" name="Compartilhamentos" radius={[0, 12, 12, 0]} barSize={24}>
                     {memberStats.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={index === 0 ? '#E38702' : '#f1f5f9'} />
+                      <Cell key={`cell-${entry.id}`} fill={index === 0 ? '#E38702' : '#f1f5f9'} />
                     ))}
                   </Bar>
                 </BarChart>
@@ -362,12 +386,14 @@ export const MarketingTab: React.FC = () => {
                       outerRadius={100}
                       paddingAngle={8}
                       dataKey="shares"
+                      name="Compartilhamentos"
                     >
                       {postStats.map((entry, index) => (
                         <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                       ))}
                     </Pie>
                     <Tooltip 
+                      formatter={(value, name) => [value, name === 'shares' ? 'Compartilhamentos' : name]}
                       contentStyle={{ borderRadius: '1.5rem', border: 'none', boxShadow: '0 10px 30px rgba(0,0,0,0.05)', fontWeight: 900, fontSize: '12px' }}
                     />
                   </PieChart>
