@@ -10,7 +10,8 @@ import { INITIAL_SEED_MODALITIES, INITIAL_ATHLETICS, DEFAULT_FINANCE_CATEGORIES,
 import { initializeApp } from 'firebase/app';
 import { 
   getFirestore, collection, onSnapshot, doc, setDoc, getDoc, 
-  writeBatch, query, deleteDoc, getDocFromServer, getDocs, disableNetwork
+  writeBatch, query, deleteDoc, getDocFromServer, getDocs, disableNetwork,
+  deleteField, FieldValue
 } from 'firebase/firestore';
 import { getAuth, signInAnonymously, onAuthStateChanged } from 'firebase/auth';
 import firebaseConfig from '../firebase-applet-config.json';
@@ -342,6 +343,7 @@ seedInitialData();
 
 const cleanFirestoreData = (obj: any): any => {
   if (obj === null || typeof obj !== 'object') return obj;
+  if (obj instanceof FieldValue) return obj;
   if (Array.isArray(obj)) return obj.map(cleanFirestoreData);
   const newObj: any = {};
   Object.keys(obj).forEach(key => {
@@ -393,17 +395,34 @@ export const addItem = async <K extends keyof DatabaseSchema>(collectionName: K,
 export const updateItem = async <K extends keyof DatabaseSchema>(collectionName: K, id: string, updates: Partial<any>) => {
   // Update local state first for optimistic UI
   const list = (currentDb as any)[collectionName];
+  const previousList = Array.isArray(list) ? [...list] : null;
   if (Array.isArray(list)) {
-    (currentDb as any)[collectionName] = list.map((i: any) => 
-      i.id === id ? { ...i, ...updates } : i
-    );
+    (currentDb as any)[collectionName] = list.map((i: any) => {
+      if (i.id !== id) return i;
+      const merged: any = { ...i };
+      Object.entries(updates).forEach(([key, value]) => {
+        if (value === undefined || value instanceof FieldValue) {
+          delete merged[key];
+        } else {
+          merged[key] = value;
+        }
+      });
+      return merged;
+    });
   }
   localStorage.setItem(DB_KEY, safeStringify(currentDb));
   window.dispatchEvent(new Event('storage'));
 
   try {
     if (!quotaExceeded) {
-      const firestoreUpdates = cleanFirestoreData(updates);
+      const firestoreUpdates: Record<string, any> = {};
+      Object.entries(updates).forEach(([key, value]) => {
+        if (value === undefined || value instanceof FieldValue) {
+          firestoreUpdates[key] = deleteField();
+        } else {
+          firestoreUpdates[key] = cleanFirestoreData(value);
+        }
+      });
       await Promise.race([
         setDoc(doc(db, collectionName as string, id), firestoreUpdates, { merge: true }),
         new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 5000))
@@ -411,6 +430,11 @@ export const updateItem = async <K extends keyof DatabaseSchema>(collectionName:
     }
   } catch (err: any) {
     if (err.message !== 'timeout') {
+      if (previousList) {
+        (currentDb as any)[collectionName] = previousList;
+        localStorage.setItem(DB_KEY, safeStringify(currentDb));
+        window.dispatchEvent(new Event('storage'));
+      }
       handleFirestoreError(err, 'update', `${collectionName as string}/${id}`);
     } else {
       console.warn(`Firestore update timeout for ${collectionName}/${id}. Saved locally.`);

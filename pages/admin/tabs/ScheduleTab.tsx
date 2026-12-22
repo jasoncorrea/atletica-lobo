@@ -29,6 +29,7 @@ import {
   Bell,
   Sparkles,
   ShieldAlert,
+  Pencil,
   X
 } from 'lucide-react';
 import { cn } from '../../../lib/utils';
@@ -77,6 +78,8 @@ export const ScheduleTab: React.FC = () => {
   const [endDateInput, setEndDateInput] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [isSavingCategory, setIsSavingCategory] = useState(false);
+  const [editingEventId, setEditingEventId] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
   const [newEvent, setNewEvent] = useState<Partial<PlannerEvent>>({
     category: 'REUNIÃO',
     allDay: false
@@ -143,46 +146,146 @@ export const ScheduleTab: React.FC = () => {
     }
   };
 
-  const handleAddEvent = async () => {
+  const resetEventForm = () => {
+    const categories = getAllCategories(config);
+    const defaultCategory = categories.includes('REUNIÃO')
+      ? 'REUNIÃO'
+      : (categories[0] || 'Sem categoria');
+    setEditingEventId(null);
+    setFormError(null);
+    setNewEvent({
+      title: '',
+      category: defaultCategory,
+      allDay: false,
+      location: '',
+      description: ''
+    });
+    setStartDateInput(format(new Date(), "yyyy-MM-dd'T'HH:mm"));
+    setEndDateInput('');
+  };
+
+  const closeEventModal = () => {
     if (isSaving) return;
-    
-    const parsedDate = new Date(newEvent.allDay ? startDateInput + 'T12:00:00' : startDateInput);
-    
-    if (!newEvent.title || isNaN(parsedDate.getTime())) {
-      alert('Por favor, preencha o título e uma data válida.');
+    setShowModal(false);
+    resetEventForm();
+  };
+
+  const openNewEventModal = () => {
+    resetEventForm();
+    setShowModal(true);
+  };
+
+  const openEditModal = (event: PlannerEvent) => {
+    const isAllDay = !!event.allDay;
+    const startObj = new Date(event.date);
+    const validStart = !isNaN(startObj.getTime()) ? startObj : new Date();
+    const endObj = typeof event.endDate === 'number' ? new Date(event.endDate) : null;
+    const validEnd = endObj && !isNaN(endObj.getTime()) ? endObj : null;
+
+    setEditingEventId(event.id);
+    setFormError(null);
+    setNewEvent({
+      title: event.title || '',
+      category: event.category || 'Sem categoria',
+      allDay: isAllDay,
+      location: event.location || '',
+      description: event.description || ''
+    });
+    setStartDateInput(format(validStart, isAllDay ? 'yyyy-MM-dd' : "yyyy-MM-dd'T'HH:mm"));
+    setEndDateInput(validEnd ? format(validEnd, isAllDay ? 'yyyy-MM-dd' : "yyyy-MM-dd'T'HH:mm") : '');
+    setShowModal(true);
+  };
+
+  useEffect(() => {
+    if (!showModal) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isSaving) {
+        setShowModal(false);
+        resetEventForm();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [showModal, isSaving, config]);
+
+  const handleSaveEvent = async () => {
+    if (isSaving) return;
+    setFormError(null);
+
+    const trimmedTitle = (newEvent.title || '').trim();
+    if (!trimmedTitle) {
+      setFormError('Por favor, preencha o título do evento.');
+      return;
+    }
+
+    if (!startDateInput) {
+      setFormError('Por favor, informe uma data de início válida.');
+      return;
+    }
+
+    const parsedDate = new Date(newEvent.allDay ? `${startDateInput}T12:00:00` : startDateInput);
+    if (isNaN(parsedDate.getTime())) {
+      setFormError('Por favor, informe uma data de início válida.');
       return;
     }
 
     let parsedEndDate: Date | undefined;
-    if (endDateInput) {
-      parsedEndDate = new Date(newEvent.allDay ? endDateInput + 'T12:00:00' : endDateInput);
+    if (endDateInput.trim()) {
+      parsedEndDate = new Date(newEvent.allDay ? `${endDateInput}T12:00:00` : endDateInput);
       if (isNaN(parsedEndDate.getTime())) {
-        parsedEndDate = undefined;
+        setFormError('Por favor, informe uma data de fim válida.');
+        return;
+      }
+      if (parsedEndDate.getTime() <= parsedDate.getTime()) {
+        setFormError('A data de fim deve ser posterior à data de início.');
+        return;
       }
     }
-    
+
+    const trimmedLocation = (newEvent.location || '').trim();
+    const trimmedDescription = (newEvent.description || '').trim();
+    const selectedCategory = newEvent.category || 'Sem categoria';
+
     setIsSaving(true);
     try {
-      const eventToSave = {
-        ...newEvent,
-        title: newEvent.title.trim().toUpperCase(),
-        date: parsedDate.getTime(),
-        endDate: parsedEndDate ? parsedEndDate.getTime() : undefined
-      };
-      
-      const cleanEventToSave = Object.fromEntries(
-        Object.entries(eventToSave).filter(([_, v]) => v !== undefined)
-      );
+      if (editingEventId) {
+        const updates: Partial<PlannerEvent> = {
+          title: trimmedTitle.toUpperCase(),
+          category: selectedCategory,
+          allDay: !!newEvent.allDay,
+          date: parsedDate.getTime(),
+          endDate: parsedEndDate ? parsedEndDate.getTime() : undefined,
+          location: trimmedLocation || undefined,
+          description: trimmedDescription || undefined,
+        };
+        await updateItem('plannerEvents', editingEventId, updates);
+      } else {
+        const eventToSave = {
+          title: trimmedTitle.toUpperCase(),
+          category: selectedCategory,
+          allDay: !!newEvent.allDay,
+          date: parsedDate.getTime(),
+          ...(parsedEndDate ? { endDate: parsedEndDate.getTime() } : {}),
+          ...(trimmedLocation ? { location: trimmedLocation } : {}),
+          ...(trimmedDescription ? { description: trimmedDescription } : {}),
+        };
+        await addItem('plannerEvents', eventToSave);
+      }
 
-      await addItem('plannerEvents', cleanEventToSave);
-      
       setShowModal(false);
-      setNewEvent({ category: 'REUNIÃO', allDay: false });
-      setStartDateInput(format(new Date(), "yyyy-MM-dd'T'HH:mm"));
-      setEndDateInput('');
-    } catch (error) {
-      console.error("Error adding event:", error);
-      alert('Erro ao salvar o compromisso. Verifique se você está logado ou se há conexão.');
+      resetEventForm();
+    } catch (error: any) {
+      console.error("Error saving event:", error);
+      let msg = 'Erro ao salvar o compromisso. Verifique sua conexão ou se está logado.';
+      if (error?.message) {
+        try {
+          const parsed = JSON.parse(error.message);
+          if (parsed?.error) msg = `Erro ao salvar: ${parsed.error}`;
+        } catch {
+          msg = `Erro ao salvar: ${error.message}`;
+        }
+      }
+      setFormError(msg);
     } finally {
       setIsSaving(false);
     }
@@ -333,7 +436,7 @@ export const ScheduleTab: React.FC = () => {
         </div>
       </div>
     );
-  }, [events, today]);
+  }, [events, today, config]);
 
   return (
     <div className="space-y-10 pb-20">
@@ -400,7 +503,8 @@ export const ScheduleTab: React.FC = () => {
             />
           </div>
           <button 
-            onClick={() => setShowModal(true)}
+            type="button"
+            onClick={openNewEventModal}
             className="flex items-center justify-center gap-3 bg-lobo-dark text-white px-8 py-4 rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-black/10 hover:scale-105 active:scale-95 transition-all"
           >
             <Plus className="w-4 h-4 text-lobo-secondary" />
@@ -456,23 +560,35 @@ export const ScheduleTab: React.FC = () => {
               {upcomingEvents.length > 0 ? (
                 upcomingEvents.map((event, idx) => (
                   <div key={`${event.id}-${idx}`} className="group/item relative p-4 rounded-3xl bg-zinc-50 border border-zinc-50 hover:bg-white hover:border-zinc-100 hover:shadow-xl hover:shadow-black/5 transition-all">
-                    <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center justify-between gap-2 mb-2">
                        <span 
-                         className="text-[8px] font-black uppercase tracking-widest px-2.5 py-1 rounded-lg"
+                         className="text-[8px] font-black uppercase tracking-widest px-2.5 py-1 rounded-lg truncate min-w-0"
                          style={{ backgroundColor: getCategoryColor(event.category, config) + '1A', color: getCategoryColor(event.category, config) }}
                        >
                           {event.category}
                        </span>
-                       <button 
-                        type="button"
-                        onClick={() => setConfirmDelete({ id: event.id, title: event.title })}
-                        disabled={isSaving}
-                        aria-label={`Excluir compromisso ${event.title}`}
-                        className="w-11 h-11 flex items-center justify-center rounded-xl bg-red-50 text-red-600 hover:bg-red-600 hover:text-white transition-all active:scale-95 disabled:opacity-30 shrink-0"
-                        title="Excluir Compromisso"
-                       >
-                          <Trash2 className="w-4 h-4" />
-                       </button>
+                       <div className="flex items-center gap-1.5 shrink-0">
+                         <button
+                          type="button"
+                          onClick={() => openEditModal(event)}
+                          disabled={isSaving}
+                          aria-label={`Editar compromisso ${event.title}`}
+                          className="w-11 h-11 flex items-center justify-center rounded-xl bg-zinc-200/70 text-zinc-700 hover:bg-lobo-primary hover:text-white transition-all active:scale-95 disabled:opacity-30 shrink-0"
+                          title="Editar Compromisso"
+                         >
+                            <Pencil className="w-4 h-4" />
+                         </button>
+                         <button 
+                          type="button"
+                          onClick={() => setConfirmDelete({ id: event.id, title: event.title })}
+                          disabled={isSaving}
+                          aria-label={`Excluir compromisso ${event.title}`}
+                          className="w-11 h-11 flex items-center justify-center rounded-xl bg-red-50 text-red-600 hover:bg-red-600 hover:text-white transition-all active:scale-95 disabled:opacity-30 shrink-0"
+                          title="Excluir Compromisso"
+                         >
+                            <Trash2 className="w-4 h-4" />
+                         </button>
+                       </div>
                     </div>
                     <h4 className="text-xs font-black text-zinc-900 uppercase leading-tight mb-2">{event.title}</h4>
                     <div className="flex items-center gap-4">
@@ -598,7 +714,7 @@ export const ScheduleTab: React.FC = () => {
         )}
       </AnimatePresence>
 
-      {/* New Event Modal */}
+      {/* New / Edit Event Modal */}
       <AnimatePresence>
         {showModal && (
           <>
@@ -606,7 +722,7 @@ export const ScheduleTab: React.FC = () => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              onClick={() => setShowModal(false)}
+              onClick={closeEventModal}
               className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100]"
             />
             <motion.div 
@@ -617,19 +733,39 @@ export const ScheduleTab: React.FC = () => {
             >
               <div className="bg-lobo-dark p-6 sm:p-8 text-white relative">
                 <div className="absolute top-0 right-0 p-8 opacity-10">
-                   <Plus className="w-20 h-20 text-lobo-primary" />
+                   {editingEventId ? (
+                     <Pencil className="w-20 h-20 text-lobo-primary" />
+                   ) : (
+                     <Plus className="w-20 h-20 text-lobo-primary" />
+                   )}
                 </div>
-                <h3 className="text-2xl font-black tracking-tight">Novo evento</h3>
-                <p className="text-[9px] text-lobo-primary font-bold uppercase tracking-[0.3em] mt-2 italic">Adicionar ao Cronograma Oficial</p>
+                <h3 className="text-2xl font-black tracking-tight">
+                  {editingEventId ? 'Editar evento' : 'Novo evento'}
+                </h3>
+                <p className="text-[9px] text-lobo-primary font-bold uppercase tracking-[0.3em] mt-2 italic">
+                  {editingEventId ? 'Atualizar Compromisso no Cronograma' : 'Adicionar ao Cronograma Oficial'}
+                </p>
               </div>
 
               <div className="p-5 sm:p-8 space-y-6 max-h-[70vh] overflow-y-auto custom-scrollbar">
+                {formError && (
+                  <div className="bg-red-50 border border-red-100 rounded-2xl p-4 flex items-start gap-3">
+                    <ShieldAlert className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+                    <span className="text-xs font-bold text-red-700 leading-snug">
+                      {formError}
+                    </span>
+                  </div>
+                )}
+
                 <div className="space-y-2">
                   <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest ml-1">Título *</label>
                   <input 
                     type="text" 
                     value={newEvent.title || ''}
-                    onChange={e => setNewEvent({...newEvent, title: e.target.value})}
+                    onChange={e => {
+                      setFormError(null);
+                      setNewEvent({...newEvent, title: e.target.value});
+                    }}
                     placeholder="Ex: Reunião de diretoria"
                     className="w-full bg-white border border-zinc-200 rounded-2xl py-4 px-6 text-sm font-medium text-zinc-900 focus:ring-2 focus:ring-lobo-primary/20 outline-none"
                   />
@@ -638,14 +774,27 @@ export const ScheduleTab: React.FC = () => {
                 <div className="space-y-2">
                   <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest ml-1">Categoria</label>
                   <select 
-                    value={newEvent.category}
-                    onChange={e => setNewEvent({...newEvent, category: e.target.value as any})}
+                    value={newEvent.category || 'Sem categoria'}
+                    onChange={e => {
+                      setFormError(null);
+                      setNewEvent({...newEvent, category: e.target.value as any});
+                    }}
                     className="w-full bg-white border border-zinc-200 rounded-2xl py-4 px-6 text-sm font-medium text-zinc-900 outline-none"
                   >
                     <option value="Sem categoria">Sem categoria</option>
-                    {getAllCategories(config).map(cat => (
-                      <option key={cat} value={cat}>{cat}</option>
-                    ) as any)}
+                    {(() => {
+                      const availableCategories = getAllCategories(config);
+                      const currentCat = newEvent.category;
+                      const options =
+                        currentCat &&
+                        currentCat !== 'Sem categoria' &&
+                        !availableCategories.includes(currentCat)
+                          ? [currentCat, ...availableCategories]
+                          : availableCategories;
+                      return options.map(cat => (
+                        <option key={cat} value={cat}>{cat}</option>
+                      ));
+                    })()}
                   </select>
                 </div>
 
@@ -653,13 +802,14 @@ export const ScheduleTab: React.FC = () => {
                   type="button"
                   onClick={() => {
                     const nextAllDay = !newEvent.allDay;
+                    setFormError(null);
                     setNewEvent({...newEvent, allDay: nextAllDay});
                     if (nextAllDay) {
-                      setStartDateInput(startDateInput.split('T')[0]);
+                      if (startDateInput) setStartDateInput(startDateInput.split('T')[0]);
                       if (endDateInput) setEndDateInput(endDateInput.split('T')[0]);
                     } else {
-                      setStartDateInput(startDateInput.includes('T') ? startDateInput : startDateInput + 'T12:00');
-                      if (endDateInput) setEndDateInput(endDateInput.includes('T') ? endDateInput : endDateInput + 'T13:00');
+                      if (startDateInput) setStartDateInput(startDateInput.includes('T') ? startDateInput : `${startDateInput}T12:00`);
+                      if (endDateInput) setEndDateInput(endDateInput.includes('T') ? endDateInput : `${endDateInput}T13:00`);
                     }
                   }}
                   className="flex items-center gap-3 mt-4 mb-2 min-h-[44px] w-full text-left"
@@ -684,7 +834,10 @@ export const ScheduleTab: React.FC = () => {
                     <input 
                       type={newEvent.allDay ? "date" : "datetime-local"} 
                       value={startDateInput}
-                      onChange={e => setStartDateInput(e.target.value)}
+                      onChange={e => {
+                        setFormError(null);
+                        setStartDateInput(e.target.value);
+                      }}
                       className="w-full bg-white border border-zinc-200 rounded-2xl py-4 px-6 text-sm font-medium text-zinc-900 outline-none"
                     />
                   </div>
@@ -693,7 +846,10 @@ export const ScheduleTab: React.FC = () => {
                     <input 
                       type={newEvent.allDay ? "date" : "datetime-local"} 
                       value={endDateInput}
-                      onChange={e => setEndDateInput(e.target.value)}
+                      onChange={e => {
+                        setFormError(null);
+                        setEndDateInput(e.target.value);
+                      }}
                       className="w-full bg-white border border-zinc-200 rounded-2xl py-4 px-6 text-sm font-medium text-zinc-900 outline-none"
                     />
                   </div>
@@ -704,7 +860,10 @@ export const ScheduleTab: React.FC = () => {
                   <input 
                     type="text" 
                     value={newEvent.location || ''}
-                    onChange={e => setNewEvent({...newEvent, location: e.target.value})}
+                    onChange={e => {
+                      setFormError(null);
+                      setNewEvent({...newEvent, location: e.target.value});
+                    }}
                     placeholder="Ex: Sede da atlética"
                     className="w-full bg-white border border-zinc-200 rounded-2xl py-4 px-6 text-sm font-medium text-zinc-900 outline-none"
                   />
@@ -714,7 +873,10 @@ export const ScheduleTab: React.FC = () => {
                   <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest ml-1">Descrição</label>
                   <textarea 
                     value={newEvent.description || ''}
-                    onChange={e => setNewEvent({...newEvent, description: e.target.value})}
+                    onChange={e => {
+                      setFormError(null);
+                      setNewEvent({...newEvent, description: e.target.value});
+                    }}
                     placeholder="Adicione detalhes sobre o evento..."
                     className="w-full bg-white border border-zinc-200 rounded-2xl py-4 px-6 text-sm font-medium text-zinc-900 outline-none min-h-[100px] resize-none"
                   />
@@ -722,17 +884,20 @@ export const ScheduleTab: React.FC = () => {
 
                 <div className="flex gap-4 pt-4 sticky bottom-0 bg-white pb-2">
                   <button 
-                    onClick={() => setShowModal(false)}
-                    className="flex-1 py-4 border border-zinc-100 text-zinc-400 font-black text-xs uppercase tracking-widest rounded-2xl hover:bg-zinc-50"
+                    type="button"
+                    onClick={closeEventModal}
+                    disabled={isSaving}
+                    className="flex-1 min-h-[44px] py-4 border border-zinc-200 text-zinc-600 font-black text-xs uppercase tracking-widest rounded-2xl hover:bg-zinc-50 active:scale-95 transition-all disabled:opacity-50"
                   >
                     Cancelar
                   </button>
                   <button 
-                    onClick={handleAddEvent}
+                    type="button"
+                    onClick={handleSaveEvent}
                     disabled={isSaving || isQuotaExceeded()}
-                    className="flex-1 py-4 bg-lobo-secondary text-lobo-dark font-black text-xs uppercase tracking-widest rounded-2xl shadow-xl hover:scale-105 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="flex-1 min-h-[44px] py-4 bg-lobo-secondary text-lobo-dark font-black text-xs uppercase tracking-widest rounded-2xl shadow-xl hover:scale-105 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    {isSaving ? 'Salvando...' : 'Salvar Evento'}
+                    {isSaving ? 'Salvando...' : editingEventId ? 'Salvar alterações' : 'Salvar Evento'}
                   </button>
                 </div>
               </div>
